@@ -1,10 +1,336 @@
 ---
 import content from '../../data/content.json';
-import SectionShell from '../SectionShell.astro';
 const { about } = content;
-// TODO (about step): description, name_meaning, key_facts, chapters, founded.
+
+// Split name_meaning on its quoted words so they can be italicised.
+// The <em> includes the quote marks and sits between existing spaces,
+// so the sentence text stays identical. Straight quotes become typographic ones.
+const meaningParts = about.name_meaning
+  .split(/('[^']+')/)
+  .filter(Boolean)
+  .map((part) =>
+    part.startsWith("'") && part.endsWith("'")
+      ? { em: true, text: `‘${part.slice(1, -1)}’` }
+      : { em: false, text: part },
+  );
+
+// The founding year reads oddly counting up from 0, so it stays static.
+const founded = String(about.founded);
+const counts = (value: string) => value !== founded && /\d/.test(value);
 ---
 
-<SectionShell id="about" title="About">
-  <p class="lead">{about.summary}</p>
-</SectionShell>
+<section id="about" class="about" aria-labelledby="about-title">
+  <div class="container">
+    <div class="letter">
+      <p class="letter__sender">{about.based_in}</p>
+      <h2 id="about-title" class="letter__title">About Rantau UK</h2>
+
+      <p class="letter__meaning">
+        {meaningParts.map((part) => (part.em ? <em lang="ms">{part.text}</em> : part.text))}
+      </p>
+
+      <p class="letter__lead">{about.summary}</p>
+      <p class="letter__body">{about.description}</p>
+    </div>
+
+    <div class="about__facts">
+      <h3 class="sr-only">Key facts</h3>
+      <ul class="facts" role="list">
+        {
+          about.key_facts.map((fact) => (
+            <li class="fact">
+              <span class="fact__value">
+                {counts(fact.value) ? (
+                  <>
+                    <span class="sr-only">{fact.value}</span>
+                    <span aria-hidden="true" data-count={fact.value}>
+                      {fact.value}
+                    </span>
+                  </>
+                ) : (
+                  fact.value
+                )}
+              </span>
+              <span class="fact__label">{fact.label}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div class="about__route">
+      <h3 class="route__title">Regional chapters</h3>
+      <ul class="route" role="list">
+        {
+          about.chapters.map((chapter) => (
+            <li class="route__stop">
+              <span class="tag">
+                <span class="tag__inner">
+                  <span class="tag__hole" aria-hidden="true" />
+                  {chapter}
+                </span>
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .about {
+    position: relative;
+    z-index: 1;
+    padding-bottom: var(--space-2xl);
+  }
+
+  /* The letter: airmail paper with faint ruled lines, pulled up over the hero */
+  .letter {
+    --margin-line: 0.75rem;
+    position: relative;
+    margin-top: calc(-1 * var(--space-l));
+    padding: clamp(1.5rem, 5vw, 3.5rem) clamp(1.25rem, 5vw, 4rem);
+    padding-left: calc(var(--margin-line) + 1rem);
+    background-color: #fbfcfe;
+    background-image:
+      linear-gradient(
+        to right,
+        transparent var(--margin-line),
+        rgb(180 24 45 / 0.22) var(--margin-line) calc(var(--margin-line) + 0.1rem),
+        transparent calc(var(--margin-line) + 0.1rem)
+      ),
+      repeating-linear-gradient(to bottom, transparent 0 calc(2rem - 1px), rgb(28 35 64 / 0.07) calc(2rem - 1px) 2rem);
+    background-position: 0 0, 0 1.25rem;
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-paper);
+  }
+
+  @media (min-width: 48em) {
+    .letter {
+      --margin-line: 2.75rem;
+      padding-left: clamp(4rem, 6vw, 5rem);
+      width: min(100%, 56rem);
+      margin-left: auto;
+      margin-right: clamp(0rem, 4vw, 3rem);
+      margin-top: calc(-1 * var(--space-xl));
+    }
+  }
+
+  .letter > * { max-width: 65ch; }
+
+  .letter__sender {
+    margin-left: auto;
+    width: fit-content;
+    max-width: 100%;
+    font-size: var(--step--1);
+    font-weight: var(--fw-bold);
+    color: var(--ink-muted);
+    text-align: right;
+  }
+
+  .letter__title {
+    margin-top: var(--space-m);
+    font-size: var(--step-4);
+    color: var(--ink);
+  }
+
+  .letter__meaning {
+    margin-top: var(--space-l);
+    padding-left: var(--space-m);
+    border-left: 4px solid var(--red);
+    font-family: var(--font-display);
+    font-size: clamp(1.25rem, 1rem + 1.2vw, 1.75rem);
+    line-height: 1.4;
+    color: var(--ink);
+    max-width: 34ch;
+  }
+  .letter__meaning em {
+    font-style: italic;
+    font-synthesis: style; /* Young Serif has no italic: allow an oblique */
+  }
+
+  .letter__lead {
+    margin-top: var(--space-l);
+    font-size: var(--step-1);
+    line-height: 1.55;
+    font-weight: var(--fw-bold);
+  }
+
+  .letter__body {
+    margin-top: var(--space-s);
+    line-height: 1.7;
+  }
+
+  /* Key facts: round franking marks in red ink */
+  .about__facts {
+    margin-top: var(--space-xl);
+  }
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s) var(--space-m);
+    padding: 0;
+    list-style: none;
+  }
+  .fact {
+    --size: 8.75rem;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: var(--size);
+    height: var(--size);
+    padding: var(--space-s);
+    border: 2px solid var(--red);
+    border-radius: 50%;
+    text-align: center;
+  }
+  .fact::before {
+    content: '';
+    position: absolute;
+    inset: 5px;
+    border: 1px dashed var(--red);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .fact__value {
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    line-height: 1;
+    color: var(--red);
+    font-variant-numeric: tabular-nums;
+  }
+  .fact__label {
+    margin-top: var(--space-3xs);
+    max-width: 6.5rem;
+    font-size: var(--step--1);
+    font-weight: var(--fw-bold);
+    line-height: 1.25;
+    color: var(--ink);
+  }
+
+  @media (max-width: 23.99em) {
+    .facts { gap: var(--space-s); }
+    .fact { --size: 8.25rem; }
+  }
+  @media (min-width: 64em) {
+    .fact { --size: 10rem; }
+  }
+
+  /* Chapters: routing labels joined by a dashed airmail route */
+  .about__route {
+    margin-top: var(--space-xl);
+  }
+  .route__title {
+    font-size: var(--step-2);
+    margin-bottom: var(--space-m);
+  }
+  .route {
+    --gap: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+    padding: 0;
+    list-style: none;
+  }
+  .route__stop {
+    position: relative;
+    width: fit-content;
+  }
+  /* vertical connector on mobile */
+  .route__stop:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 1.35rem;
+    top: 100%;
+    height: var(--gap);
+    border-left: 2px dashed var(--red);
+  }
+
+  .tag {
+    --notch: 0.9rem;
+    display: block;
+    padding: 1.5px;
+    background: var(--ink);
+    clip-path: polygon(var(--notch) 0, 100% 0, 100% 100%, var(--notch) 100%, 0 50%);
+  }
+  .tag__inner {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    min-height: 2.75rem;
+    padding: var(--space-2xs) var(--space-s) var(--space-2xs) calc(var(--notch) + 0.1rem);
+    background: var(--card);
+    clip-path: polygon(calc(var(--notch) - 0.05rem) 0, 100% 0, 100% 100%, calc(var(--notch) - 0.05rem) 100%, 0 50%);
+    font-weight: var(--fw-bold);
+    line-height: 1.25;
+  }
+  .tag__hole {
+    flex: none;
+    width: 0.6rem;
+    height: 0.6rem;
+    border: 1.5px solid var(--ink);
+    border-radius: 50%;
+    background: var(--paper);
+  }
+
+  @media (min-width: 48em) {
+    .route {
+      --gap: 2.25rem;
+      flex-direction: row;
+      flex-wrap: wrap;
+      row-gap: var(--space-s);
+    }
+    /* horizontal connector into the gap; at a row end it reads as the route continuing */
+    .route__stop:not(:last-child)::after {
+      left: 100%;
+      top: 50%;
+      width: var(--gap);
+      height: 0;
+      border-left: 0;
+      border-top: 2px dashed var(--red);
+    }
+  }
+</style>
+
+<script>
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const targets = document.querySelectorAll<HTMLElement>('[data-count]');
+
+  const countUp = (el: HTMLElement) => {
+    const final = el.dataset.count ?? '';
+    const match = final.match(/^(\D*)([\d,]+)(.*)$/);
+    if (!match) return;
+    const [, prefix, digits, suffix] = match;
+    const target = Number(digits.replace(/,/g, ''));
+    const format = (n: number) => (digits.includes(',') ? n.toLocaleString('en-GB') : String(n));
+    const duration = 1100;
+    let start: number | null = null;
+    const tick = (now: number) => {
+      // rAF timestamps can precede performance.now(): start on the first frame, clamp to [0, 1]
+      start ??= now;
+      const t = Math.min(1, Math.max(0, (now - start) / duration));
+      const eased = 1 - Math.pow(1 - t, 3);
+      el.textContent = t < 1 ? prefix + format(Math.round(target * eased)) + suffix : final;
+      if (t < 1) requestAnimationFrame(tick);
+    };
+    el.textContent = prefix + format(0) + suffix;
+    requestAnimationFrame(tick);
+  };
+
+  if (!reduce && 'IntersectionObserver' in window && targets.length) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          observer.unobserve(entry.target);
+          countUp(entry.target as HTMLElement);
+        }
+      },
+      { threshold: 0.6 },
+    );
+    targets.forEach((el) => observer.observe(el));
+  }
+</script>
