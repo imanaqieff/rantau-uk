@@ -163,3 +163,16 @@ a:hover { text-decoration-thickness: 2.5px; }
   font-size: var(--step-1);
   line-height: 1.5;
 }
+
+/* Perforated stamp edge (CSS mask). Content sits inside the 2r padding. */
+.perforated {
+  --r: 5px;
+  padding: calc(2 * var(--r));
+  background: #fff;
+  -webkit-mask:
+    radial-gradient(var(--r), #0000 98%, #000) round calc(-1.5 * var(--r)) calc(-1.5 * var(--r)) / calc(3 * var(--r)) calc(3 * var(--r)),
+    linear-gradient(#000 0 0) no-repeat 50% / calc(100% - 3 * var(--r)) calc(100% - 3 * var(--r));
+  mask:
+    radial-gradient(var(--r), #0000 98%, #000) round calc(-1.5 * var(--r)) calc(-1.5 * var(--r)) / calc(3 * var(--r)) calc(3 * var(--r)),
+    linear-gradient(#000 0 0) no-repeat 50% / calc(100% - 3 * var(--r)) calc(100% - 3 * var(--r));
+}

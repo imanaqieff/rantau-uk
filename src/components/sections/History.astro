@@ -21,7 +21,7 @@ const wave = (y: number) => `M66 ${y} q8 -5 16 0 t16 0 t16 0 t16 0 t16 0`;
           <div class="milestone__zone">
             <div class="stamp-holder">
               <div class="stamp-shadow">
-                <div class="stamp">
+                <div class="stamp perforated">
                   <div class="stamp__face">
                     <StampArt year={m.year} />
                     <span class="stamp__year" aria-hidden="true">
@@ -120,16 +120,7 @@ const wave = (y: number) => `M66 ${y} q8 -5 16 0 t16 0 t16 0 t16 0 t16 0`;
   }
 
   .stamp {
-    --r: 5px;
     aspect-ratio: 5 / 6;
-    padding: calc(2 * var(--r));
-    background: #fff;
-    -webkit-mask:
-      radial-gradient(var(--r), #0000 98%, #000) round calc(-1.5 * var(--r)) calc(-1.5 * var(--r)) / calc(3 * var(--r)) calc(3 * var(--r)),
-      linear-gradient(#000 0 0) no-repeat 50% / calc(100% - 3 * var(--r)) calc(100% - 3 * var(--r));
-    mask:
-      radial-gradient(var(--r), #0000 98%, #000) round calc(-1.5 * var(--r)) calc(-1.5 * var(--r)) / calc(3 * var(--r)) calc(3 * var(--r)),
-      linear-gradient(#000 0 0) no-repeat 50% / calc(100% - 3 * var(--r)) calc(100% - 3 * var(--r));
   }
 
   .stamp__face {

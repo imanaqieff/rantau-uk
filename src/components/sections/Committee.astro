@@ -1,10 +1,315 @@
 ---
 import content from '../../data/content.json';
-import SectionShell from '../SectionShell.astro';
 const { committee } = content;
-// TODO (committee step): 8 postcards with initials stamp avatars, route hometown → UK base, bio, quote.
+
+// Decorative initials: first letters of the first two name words, skipping "Anak".
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter((w) => w.toLowerCase() !== 'anak')
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join('');
+
+const motifs = ['bunga', 'wau', 'roof'] as const;
+const schemes = ['navy', 'red', 'yellow', 'green'] as const;
 ---
 
-<SectionShell id="committee" title="Committee" tone="card">
-  <p class="lead">{committee.intro}</p>
-</SectionShell>
+<section id="committee" class="section section--card committee" aria-labelledby="committee-title">
+  <div class="container">
+    <div class="committee__head">
+      <h2 id="committee-title" class="section-title committee__title">The committee</h2>
+      <p class="date-stamp">{committee.term}</p>
+    </div>
+    <p class="lead committee__intro">{committee.intro}</p>
+
+    <!-- Avatar motifs, drawn once and reused by every stamp -->
+    <svg class="sprite" aria-hidden="true" focusable="false">
+      <symbol id="motif-bunga" viewBox="0 0 64 64">
+        <g transform="translate(32 33)">
+          {[0, 72, 144, 216, 288].map((deg) => <ellipse cx="0" cy="-12" rx="8" ry="13" transform={`rotate(${deg})`} />)}
+        </g>
+      </symbol>
+      <symbol id="motif-wau" viewBox="0 0 64 64">
+        <g transform="translate(32 31) scale(1.25) translate(-32 -28)">
+          <path d="M32 17 C24 17 15 19 11 25 C18 25 26 27 32 31 C38 27 46 25 53 25 C49 19 40 17 32 17 Z" />
+          <path d="M32 9 L35 14 L32 17 L29 14 Z" />
+          <path d="M31 30 h2 v9 h-2 Z" />
+          <path d="M19 38 C22 47.5 42 47.5 45 38 C40 42.5 24 42.5 19 38 Z" />
+        </g>
+      </symbol>
+      <symbol id="motif-roof" viewBox="0 0 64 64">
+        <!-- kampung house: crossed gable tips (silang gunting), roof, body on stilts -->
+        <path d="M25 5 L39 19 M39 5 L25 19" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+        <path d="M32 12 L58 36 H6 Z" />
+        <path d="M13 36 H51 V48 H13 Z" fill-opacity="0.55" />
+        <path d="M17 48 V58 M32 48 V58 M47 48 V58" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+      </symbol>
+    </svg>
+
+    <ul class="postcards" role="list">
+      {
+        committee.members.map((m, i) => (
+          <li class:list={['postcards__item', { 'postcards__item--lead': i === 0 }]}>
+            <article class="postcard" aria-labelledby={`member-${i}`}>
+              <div class="postcard__picture" aria-hidden="true">
+                <div class:list={['avatar', 'perforated', `avatar--${schemes[i % schemes.length]}`]}>
+                  <div class="avatar__face">
+                    <svg class="avatar__motif" focusable="false">
+                      <use href={`#motif-${motifs[i % motifs.length]}`} />
+                    </svg>
+                    <span class="avatar__initials">{initials(m.name)}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="postcard__message">
+                <h3 id={`member-${i}`} class="postcard__name">
+                  {m.name}
+                </h3>
+                <p class="postcard__role">{m.role}</p>
+
+                <p class="route">
+                  <span class="sr-only">
+                    From {m.hometown}, now in {m.uk_base}
+                  </span>
+                  <span class="route__visible" aria-hidden="true">
+                    <span class="route__place">{m.hometown}</span>
+                    <svg class="route__path" viewBox="0 0 64 20" focusable="false">
+                      <path d="M3 15 Q30 -2 54 11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 3" stroke-linecap="round" />
+                      <path d="M53 6.5 l7 4.6 l-7.6 3 l1.4 -3.2 Z" fill="#b4182d" />
+                    </svg>
+                    <span class="route__place">{m.uk_base}</span>
+                  </span>
+                </p>
+
+                <p class="postcard__bio">{m.bio}</p>
+                <blockquote class="postcard__quote">
+                  <p>{m.quote}</p>
+                </blockquote>
+              </div>
+            </article>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  /* ---------- Header ---------- */
+  .committee__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s) var(--space-l);
+    margin-bottom: var(--space-m);
+  }
+  .committee__title {
+    margin-bottom: 0;
+  }
+
+  /* Term as a rubber date stamp */
+  .date-stamp {
+    padding: 0.35rem 0.75rem;
+    border: 2px solid var(--red);
+    outline: 1px solid var(--red);
+    outline-offset: 3px;
+    border-radius: 2px;
+    color: var(--red);
+    font-weight: var(--fw-bold);
+    font-size: var(--step-1);
+    letter-spacing: 0.08em;
+    font-variant-numeric: tabular-nums;
+    transform: rotate(-3deg);
+  }
+
+  .committee__intro {
+    margin-bottom: var(--space-xl);
+  }
+
+  .sprite {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+  }
+
+  /* ---------- Grid ---------- */
+  .postcards {
+    display: grid;
+    gap: var(--space-xl);
+    padding: 0;
+    list-style: none;
+  }
+
+  /* ---------- Postcard ---------- */
+  .postcard {
+    --pic-w: 0px;
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-s);
+    padding: var(--space-m) var(--space-m) var(--space-l);
+  }
+
+  /* The paper: frame, faint ruled lines behind the message, centre divider. Only this tilts. */
+  .postcard::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(var(--divider, transparent), var(--divider, transparent)) calc(var(--pic-w) + var(--space-m)) var(--space-m) / 1px calc(100% - 2 * var(--space-m)) no-repeat,
+      repeating-linear-gradient(to bottom, transparent 0 calc(1.75rem - 1px), rgb(28 35 64 / 0.07) calc(1.75rem - 1px) 1.75rem)
+        right 0 top var(--space-m) / calc(100% - var(--pic-w) - 2 * var(--space-m)) calc(100% - 2 * var(--space-m)) no-repeat,
+      #fbfcfe;
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-paper);
+    transform: rotate(var(--card-tilt, 0deg));
+  }
+  .postcards__item--lead .postcard::before {
+    border: var(--stripe-unit) solid transparent;
+    background:
+      linear-gradient(var(--divider, transparent), var(--divider, transparent)) calc(var(--pic-w) + var(--space-m) - var(--stripe-unit)) var(--space-m) / 1px calc(100% - 2 * var(--space-m)) no-repeat padding-box,
+      repeating-linear-gradient(to bottom, transparent 0 calc(1.75rem - 1px), rgb(28 35 64 / 0.07) calc(1.75rem - 1px) 1.75rem)
+        right 0 top var(--space-m) / calc(100% - var(--pic-w) - 2 * var(--space-m)) calc(100% - 2 * var(--space-m)) no-repeat padding-box,
+      linear-gradient(#fbfcfe, #fbfcfe) padding-box,
+      var(--stripe) border-box;
+  }
+
+  /* ---------- Avatar stamp ---------- */
+  .postcard__picture {
+    display: flex;
+    align-items: flex-start;
+  }
+  /* the shadow lives on the parent: on the masked stamp itself it would be clipped away */
+  .postcard__picture {
+    filter: drop-shadow(0 1px 1.5px rgb(28 35 64 / 0.4));
+  }
+  .avatar {
+    width: 5.5rem;
+    aspect-ratio: 5 / 6;
+    transform: rotate(var(--stamp-tilt, -2deg));
+  }
+  /* stamp face: initials as the "denomination" top-left, motif as the picture bottom-right */
+  .avatar__face {
+    position: relative;
+    height: 100%;
+    padding: 0.4rem 0.45rem;
+    background: var(--face);
+    color: var(--motif);
+    outline: 1px solid var(--ink-on-face);
+    outline-offset: -4px;
+    overflow: hidden;
+  }
+  .avatar__motif {
+    position: absolute;
+    right: 6%;
+    bottom: 5%;
+    width: 62%;
+    height: 62%;
+    fill: currentColor;
+  }
+  .avatar__initials {
+    position: relative;
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    line-height: 1;
+    color: var(--ink-on-face);
+  }
+
+  .avatar--navy { --face: var(--navy); --motif: var(--yellow); --ink-on-face: #fff; }
+  .avatar--red { --face: var(--red); --motif: #f6c9cf; --ink-on-face: #fff; }
+  .avatar--yellow { --face: var(--yellow); --motif: var(--red); --ink-on-face: var(--navy); }
+  .avatar--green { --face: var(--green); --motif: #bfe0cf; --ink-on-face: #fff; }
+
+  /* ---------- Message side ---------- */
+  .postcard__message {
+    min-width: 0;
+  }
+  .postcard__name {
+    font-size: var(--step-2);
+    color: var(--ink);
+  }
+  .postcard__role {
+    display: inline-block;
+    margin-top: var(--space-2xs);
+    padding: 0.15rem 0.5rem;
+    background: var(--red);
+    color: #fff;
+    font-size: var(--step--1);
+    font-weight: var(--fw-bold);
+    border-radius: 2px;
+  }
+
+  .route {
+    margin-top: var(--space-s);
+  }
+  .route__visible {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.5rem;
+    font-weight: var(--fw-bold);
+    color: var(--ink);
+  }
+  .route__path {
+    flex: none;
+    width: 3.25rem;
+    height: 1rem;
+    color: var(--ink-muted);
+  }
+
+  .postcard__bio {
+    margin-top: var(--space-xs);
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  .postcard__quote {
+    margin: var(--space-s) 0 0;
+    padding-left: var(--space-s);
+    border-left: 3px solid var(--red);
+  }
+  .postcard__quote p {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    line-height: 1.4;
+    font-style: italic;
+    font-synthesis: style; /* Young Serif has no italic: allow an oblique */
+    color: var(--ink);
+  }
+  .postcard__quote p::before { content: '“'; }
+  .postcard__quote p::after { content: '”'; }
+
+  /* ---------- Picture side beside message ---------- */
+  @media (min-width: 36em) {
+    .postcard {
+      --pic-w: 7.5rem;
+      --divider: var(--line);
+      grid-template-columns: var(--pic-w) 1fr;
+      column-gap: calc(2 * var(--space-m));
+    }
+    .postcard__picture {
+      justify-content: center;
+      padding-top: var(--space-2xs);
+    }
+    .avatar { width: 6.5rem; }
+    .avatar__initials { font-size: 1.75rem; }
+  }
+
+  /* ---------- Desktop: two per row, alternating tilt ---------- */
+  @media (min-width: 64em) {
+    .postcards {
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--space-xl) var(--space-l);
+    }
+    .postcards__item:nth-child(odd) .postcard { --card-tilt: -1.5deg; --stamp-tilt: 2deg; }
+    .postcards__item:nth-child(even) .postcard { --card-tilt: 1.25deg; --stamp-tilt: -2.5deg; }
+    /* the President's card gets a slightly bigger stamp */
+    .postcards__item--lead .avatar { width: 7rem; }
+  }
+</style>
