@@ -1,34 +1,105 @@
 ---
 import content from '../data/content.json';
 const { about } = content;
-// Skeleton: envelope frame, address block and working CTAs.
-// TODO (hero step): "London 1998" postmark, wau stamp, envelope flap details.
+
+// Postmark text is built from content: first word of based_in + founded → "LONDON 1998"
+const postmarkCity = about.based_in.split(/[\s,]+/)[0].toUpperCase();
+const postmarkYear = String(about.founded);
+
+// Stamp perforations: holes punched along each edge of a 100 × 124 stamp
+const W = 100;
+const H = 124;
+const across = 10;
+const down = 12;
+const holes = [
+  ...Array.from({ length: across }, (_, i) => [((i + 0.5) * W) / across, 0]),
+  ...Array.from({ length: across }, (_, i) => [((i + 0.5) * W) / across, H]),
+  ...Array.from({ length: down }, (_, i) => [0, ((i + 0.5) * H) / down]),
+  ...Array.from({ length: down }, (_, i) => [W, ((i + 0.5) * H) / down]),
+];
+
+// Bunga raya: five petals rotated around a centre
+const petals = [0, 72, 144, 216, 288];
+
+// Wavy cancellation lines
+const wave = (y: number) => {
+  let d = `M0 ${y} q12.5 -7 25 0`;
+  for (let i = 0; i < 7; i++) d += ' t25 0';
+  return d;
+};
+const waveRows = [10, 24, 38, 52];
 ---
 
 <section id="top" class="hero" aria-labelledby="hero-title">
   <div class="container">
-    <div class="envelope airmail-border">
-      <div class="envelope__return">
-        <div class="envelope__ctas">
-          <a class="btn btn--primary" href={about.hero_cta_primary.href}>{about.hero_cta_primary.label}</a>
-          <a class="btn btn--secondary" href={about.hero_cta_secondary.href}>{about.hero_cta_secondary.label}</a>
-        </div>
-      </div>
-
+    <div class="envelope">
       <div class="envelope__marks" aria-hidden="true">
-        <!-- postmark + wau stamp go here -->
+        <svg class="waves" viewBox="0 0 200 62" preserveAspectRatio="none" focusable="false">
+          {waveRows.map((y) => <path d={wave(y)} />)}
+        </svg>
+
+        <svg class="stamp" viewBox={`0 0 ${W} ${H}`} focusable="false">
+          <defs>
+            <mask id="stamp-perf">
+              <rect width={W} height={H} fill="#fff"></rect>
+              {holes.map(([cx, cy]) => <circle cx={cx} cy={cy} r="3.3" fill="#000" />)}
+            </mask>
+          </defs>
+          <g mask="url(#stamp-perf)">
+            <rect width={W} height={H} fill="#fff"></rect>
+            <rect x="8" y="8" width="84" height="108" fill="#f5c400"></rect>
+            <rect x="11" y="11" width="78" height="102" fill="none" stroke="#0b1033" stroke-width="0.8"></rect>
+
+            <!-- kite string -->
+            <path d="M50 70 C46 84 30 88 26 98 S18 108 13 113" fill="none" stroke="#0b1033" stroke-width="1" stroke-linecap="round"></path>
+
+            <!-- wau bulan -->
+            <g transform="translate(50 46) scale(1.55) translate(-32 -28)">
+              <path d="M32 17 C24 17 15 19 11 25 C18 25 26 27 32 31 C38 27 46 25 53 25 C49 19 40 17 32 17 Z" fill="#0b1033"></path>
+              <path d="M15 24.2 C21 21.2 27 20 32 20 C37 20 43 21.2 49 24.2" fill="none" stroke="#f5c400" stroke-width="0.7"></path>
+              <path d="M32 9 L35 14 L32 17 L29 14 Z" fill="#b4182d"></path>
+              <path d="M32 6 V9" stroke="#0b1033" stroke-width="0.9" stroke-linecap="round"></path>
+              <path d="M32 30 V39" stroke="#0b1033" stroke-width="1.4" stroke-linecap="round"></path>
+              <path d="M19 38 C22 47.5 42 47.5 45 38 C40 42.5 24 42.5 19 38 Z" fill="#b4182d"></path>
+              <path d="M32 20.5 L34.5 23.5 L32 26.5 L29.5 23.5 Z" fill="#f5c400"></path>
+            </g>
+
+            <!-- bunga raya -->
+            <g transform="translate(74 96)">
+              {petals.map((deg) => <ellipse cx="0" cy="-7" rx="4.6" ry="7.2" fill="#b4182d" transform={`rotate(${deg})`} />)}
+              <circle r="2.2" fill="#0b1033"></circle>
+              <path d="M0 0 L5 -9" stroke="#0b1033" stroke-width="0.9" stroke-linecap="round"></path>
+              <circle cx="5" cy="-9" r="1.2" fill="#0b1033"></circle>
+            </g>
+          </g>
+        </svg>
+
+        <svg class="postmark" viewBox="0 0 120 120" focusable="false">
+          <defs>
+            <path id="postmark-arc" d="M17 60 A43 43 0 0 1 103 60"></path>
+          </defs>
+          <circle cx="60" cy="60" r="56" fill="none" stroke-width="3"></circle>
+          <circle cx="60" cy="60" r="34" fill="none" stroke-width="1.5"></circle>
+          <text class="postmark__city" text-anchor="middle">
+            <textPath href="#postmark-arc" startOffset="50%">{postmarkCity}</textPath>
+          </text>
+          <text class="postmark__year" x="60" y="68" text-anchor="middle">{postmarkYear}</text>
+          <circle cx="44" cy="99" r="2"></circle>
+          <circle cx="60" cy="103" r="2"></circle>
+          <circle cx="76" cy="99" r="2"></circle>
+        </svg>
       </div>
 
       <div class="envelope__address">
-        <h1 id="hero-title" class="hero__title">
-          <span class="hero__name">{about.name}<span class="sr-only">:</span></span>
-          <span class="hero__tagline">{about.tagline}</span>
-        </h1>
-        <p class="hero__lines">
-          <span>{about.full_name}</span>
-          <span lang="ms">{about.full_name_malay}</span>
-          <span>{about.based_in}</span>
-        </p>
+        <h1 id="hero-title" class="hero__name">{about.name}</h1>
+        <p class="hero__fullname">{about.full_name}</p>
+        <p class="hero__malay" lang="ms">{about.full_name_malay}</p>
+        <p class="hero__tagline">{about.tagline}</p>
+      </div>
+
+      <div class="envelope__return">
+        <a class="btn btn--primary" href={about.hero_cta_primary.href}>{about.hero_cta_primary.label}</a>
+        <a class="btn btn--secondary" href={about.hero_cta_secondary.href}>{about.hero_cta_secondary.label}</a>
       </div>
     </div>
   </div>
@@ -36,61 +107,168 @@ const { about } = content;
 
 <style>
   .hero {
-    padding-block: var(--space-xl) var(--space-2xl);
+    padding-block: var(--space-l) var(--space-l);
   }
 
+  /* The envelope: frame on ::before so only the paper tilts, never the text */
   .envelope {
-    display: grid;
-    grid-template-columns: 1fr;
-    grid-template-areas:
-      'marks'
-      'address'
-      'return';
-    gap: var(--space-l);
-    padding: clamp(1.25rem, 4vw, 3rem);
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    padding: calc(var(--stripe-unit) + clamp(1.25rem, 4vw, 3rem));
+  }
+  .envelope::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border: var(--stripe-unit) solid transparent;
+    background:
+      linear-gradient(var(--card), var(--card)) padding-box,
+      var(--stripe) border-box;
     box-shadow: var(--shadow-paper);
+    transform: rotate(var(--tilt-a));
+  }
+
+  /* Marks (stamp, postmark, waves) */
+  .envelope__marks {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .stamp {
+    position: absolute;
+    top: 1.25rem;
+    right: 1.25rem;
+    width: 4.25rem;
+    height: auto;
+    transform: rotate(var(--tilt-b));
+    filter: drop-shadow(0 1px 1.5px rgb(28 35 64 / 0.35));
+  }
+
+  .postmark {
+    position: absolute;
+    top: -0.75rem;
+    right: 4rem;
+    width: 4.75rem;
+    height: auto;
+    stroke: var(--ink);
+    fill: var(--ink);
+    opacity: 0.85;
+    transform: rotate(-9deg);
+  }
+  .postmark__city {
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 15px;
+    letter-spacing: 3px;
+    stroke: none;
+  }
+  .postmark__year {
+    font-family: var(--font-display);
+    font-size: 25px;
+    stroke: none;
+  }
+
+  .waves {
+    display: none;
+    position: absolute;
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.6;
+    opacity: 0.7;
+  }
+
+  /* One load moment: the postmark lands on the envelope */
+  @media (prefers-reduced-motion: no-preference) {
+    .postmark {
+      animation: stamp-on 360ms cubic-bezier(0.2, 0.9, 0.3, 1.2) 200ms both;
+    }
+    @keyframes stamp-on {
+      0% { opacity: 0; transform: rotate(-9deg) scale(1.4); }
+      60% { opacity: 0.85; transform: rotate(-9deg) scale(0.94); }
+      100% { opacity: 0.85; transform: rotate(-9deg) scale(1); }
+    }
+  }
+
+  /* Address block */
+  .envelope__address {
+    margin-top: 5rem;
+  }
+
+  .hero__name {
+    font-size: var(--step-3);
+    color: var(--red);
+  }
+  .hero__fullname {
+    margin-top: var(--space-xs);
+    font-weight: var(--fw-bold);
+  }
+  .hero__malay {
+    color: var(--ink-muted);
+  }
+  .hero__tagline {
+    max-width: none;
+    margin-top: var(--space-m);
+    font-family: var(--font-display);
+    font-size: var(--step-5);
+    line-height: 1.2;
+    color: var(--ink);
+    /* a ruled address line under every line of the tagline */
+    background-image: linear-gradient(
+      to bottom,
+      transparent calc(100% - 0.12em),
+      rgb(28 35 64 / 0.28) calc(100% - 0.12em) calc(100% - 0.08em),
+      transparent calc(100% - 0.08em)
+    );
+    background-size: 100% 1.2em;
+    text-wrap: balance;
+  }
+
+  /* Return-address area: the CTAs */
+  .envelope__return {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+    margin-top: var(--space-xl);
+    padding-top: var(--space-m);
+    border-top: 1px dashed var(--line);
+  }
+
+  @media (min-width: 40em) {
+    .envelope { min-height: 30rem; }
+
+    .stamp { top: 1.75rem; right: 1.75rem; width: 5.5rem; }
+    .postmark { top: -1.25rem; right: 5.75rem; width: 6.5rem; }
+
+    .envelope__address {
+      margin-top: 7.5rem;
+      margin-left: clamp(0rem, 14vw, 13rem);
+    }
+    .envelope__return {
+      flex-direction: row;
+      flex-wrap: wrap;
+      margin-top: auto;
+    }
+    .envelope__address + .envelope__return { margin-top: var(--space-xl); }
   }
 
   @media (min-width: 48em) {
-    .envelope {
-      grid-template-columns: 1fr auto;
-      grid-template-areas:
-        'return marks'
-        'address address';
-      min-height: 26rem;
+    .waves {
+      display: block;
+      top: 0.75rem;
+      right: 11.5rem;
+      width: 10rem;
+      height: 3.25rem;
     }
-    .envelope__address { padding-left: clamp(0rem, 18vw, 16rem); }
   }
 
-  .envelope__return { grid-area: return; }
-  .envelope__marks { grid-area: marks; min-height: 4rem; }
-  .envelope__address { grid-area: address; align-self: end; }
-
-  .envelope__ctas {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-s);
-  }
-
-  .hero__title { display: grid; gap: var(--space-2xs); }
-  .hero__name {
-    font-size: var(--step-1);
-    color: var(--red);
-  }
-  .hero__tagline {
-    font-size: var(--step-5);
-    color: var(--ink);
-    padding-bottom: var(--space-2xs);
-    border-bottom: 2px solid var(--ink);
-  }
-
-  .hero__lines {
-    display: grid;
-    margin-top: var(--space-s);
-    color: var(--ink-muted);
-  }
-  .hero__lines span {
-    padding-block: var(--space-3xs);
-    border-bottom: 1px solid var(--line);
+  @media (min-width: 64em) {
+    .stamp { top: 2.25rem; right: 2.25rem; width: 7rem; }
+    .postmark { top: -1.5rem; right: 7.25rem; width: 8rem; }
+    .waves { top: 1rem; right: 14.5rem; width: 13rem; height: 4rem; }
+    .envelope__address { margin-top: 8rem; }
   }
 </style>
