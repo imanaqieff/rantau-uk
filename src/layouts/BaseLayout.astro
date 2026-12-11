@@ -22,6 +22,8 @@ const fontFaces = [
 const { about } = content;
 const title = `${about.name} — ${about.tagline}`;
 const description = about.summary;
+// Absolute URL from `site` in astro.config.mjs
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
 ---
 
 <!doctype html>
@@ -33,8 +35,10 @@ const description = about.summary;
     <meta name="description" content={description} />
     <meta name="theme-color" content="#0b1033" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href={canonical} />
 
     <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
     <meta property="og:site_name" content={about.name} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
