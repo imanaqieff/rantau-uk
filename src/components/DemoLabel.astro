@@ -1,13 +1,27 @@
 ---
 /** Required by the brief: always-visible "fictional organisation" label, styled as an airmail customs sticker. */
+interface Props {
+  /** Render only the sticker, without the navy header strip (used in the footer). */
+  chip?: boolean;
+}
+const { chip = false } = Astro.props;
 ---
 
-<div class="demo-strip">
-  <p class="demo-label">
-    <span class="demo-label__swatch" aria-hidden="true"></span>
-    <span class="demo-label__text">Demo content — fictional organisation</span>
-  </p>
-</div>
+{
+  chip ? (
+    <p class="demo-label">
+      <span class="demo-label__swatch" aria-hidden="true" />
+      <span class="demo-label__text">Demo content — fictional organisation</span>
+    </p>
+  ) : (
+    <div class="demo-strip">
+      <p class="demo-label">
+        <span class="demo-label__swatch" aria-hidden="true" />
+        <span class="demo-label__text">Demo content — fictional organisation</span>
+      </p>
+    </div>
+  )
+}
 
 <style>
   .demo-strip {

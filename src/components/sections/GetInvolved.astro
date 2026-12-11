@@ -1,7 +1,123 @@
 ---
-import SectionShell from '../SectionShell.astro';
-// TODO (join step): optional_extras.get_involved, each opening the mock form.
+import content from '../../data/content.json';
+const { get_involved } = content.optional_extras;
+
+// One action per option, in JSON order. Member + affiliate stay here (mock form comes later).
+const actions = [
+  { label: 'Join', href: '#join', form: 'member' },
+  { label: 'Volunteer', href: '#volunteer', form: 'volunteer' },
+  { label: 'Affiliate', href: '#join', form: 'affiliate' },
+  { label: 'Get in touch', href: '#contact', form: undefined },
+];
+const tones = ['airmail', 'yellow', 'sky', 'mint'];
 ---
 
-<SectionShell id="join" title="Get involved" tone="card">
-</SectionShell>
+<section id="join" class="section section--card join" aria-labelledby="join-title">
+  <div class="container">
+    <h2 id="join-title" class="section-title">Get involved</h2>
+
+    <ul class="replies" role="list">
+      {
+        get_involved.map((option, i) => (
+          <li class:list={['reply', `reply--${tones[i]}`]}>
+            <span class="reply__frank" aria-hidden="true">
+              <span class="reply__bars" />
+              <span class="reply__label">Reply paid</span>
+            </span>
+            <h3 class="reply__title" id={`join-option-${i}`}>
+              {option.title}
+            </h3>
+            <p class="reply__body">{option.body}</p>
+            <a class="btn btn--primary reply__btn" href={actions[i].href} data-form={actions[i].form}>
+              {actions[i].label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .replies {
+    display: grid;
+    gap: var(--space-l);
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 48em) {
+    .replies { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  .reply {
+    --env: #fff;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-xs);
+    padding: 5rem clamp(1.25rem, 4vw, 2rem) clamp(1.25rem, 4vw, 2rem);
+    background: var(--env);
+    border: 1px solid rgb(28 35 64 / 0.2);
+    border-radius: var(--radius-s);
+    box-shadow: var(--shadow-paper);
+  }
+  /* envelope flap: two fold lines meeting in a V */
+  .reply::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 3.25rem;
+    background:
+      linear-gradient(to top right, transparent calc(50% - 0.75px), rgb(28 35 64 / 0.3) 50%, transparent calc(50% + 0.75px)) left top / 50% 100% no-repeat,
+      linear-gradient(to top left, transparent calc(50% - 0.75px), rgb(28 35 64 / 0.3) 50%, transparent calc(50% + 0.75px)) right top / 50% 100% no-repeat;
+    pointer-events: none;
+  }
+
+  .reply--yellow { --env: var(--yellow); }
+  .reply--sky { --env: #dfe7f3; }
+  .reply--mint { --env: #d8e9df; }
+  .reply--airmail {
+    border: var(--stripe-unit) solid transparent;
+    background:
+      linear-gradient(#fff, #fff) padding-box,
+      var(--stripe) border-box;
+  }
+
+  /* "Reply paid" frank: postal bars + boxed label, top right */
+  .reply__frank {
+    position: absolute;
+    top: 0.85rem;
+    right: 1rem;
+    display: flex;
+    align-items: stretch;
+    gap: 0.4rem;
+  }
+  .reply__bars {
+    width: 2.25rem;
+    background: repeating-linear-gradient(90deg, var(--ink) 0 3px, transparent 3px 6px);
+  }
+  .reply__label {
+    padding: 0.2rem 0.45rem;
+    background: var(--env);
+    border: 1.5px solid var(--ink);
+    color: var(--ink);
+    font-size: var(--step--1);
+    font-weight: var(--fw-bold);
+    line-height: 1.2;
+  }
+  .reply--airmail .reply__label { background: #fff; }
+
+  .reply__title {
+    font-size: var(--step-2);
+    color: var(--ink);
+  }
+  .reply__body {
+    margin-bottom: var(--space-xs);
+    color: var(--ink);
+  }
+  .reply__btn {
+    margin-top: auto;
+    min-width: 8rem;
+  }
+</style>
