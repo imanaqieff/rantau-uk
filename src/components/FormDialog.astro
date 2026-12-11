@@ -1,0 +1,857 @@
+---
+/**
+ * One reusable airmail-letter dialog for the five mock forms.
+ * The forms live in <template>s and are cloned on open (no first-render cost).
+ * Frontend-only demo: nothing is stored or sent. No action URL, no network calls.
+ */
+import content from '../data/content.json';
+import Field from './forms/Field.astro';
+import Check from './forms/Check.astro';
+import FormPostmark from './forms/FormPostmark.astro';
+
+const ge = content.optional_extras.get_involved;
+const fest = content.flagship_event;
+const chapters = content.about.chapters;
+const [ctaTickets, ctaVolunteer, ctaStalls] = fest.ctas;
+const heroTickets = content.about.hero_cta_primary.label;
+
+const demoNote = "Demo only: this form doesn't send or save anything. Please don't enter real personal details.";
+
+// Early bird is the first ticket; its cut-off date (from its type text) gates the stepper.
+const ticketUntil = ['2027-03-31', '', '', ''];
+
+const emailProps = {
+  type: 'email',
+  inputmode: 'email' as const,
+  autocomplete: 'email',
+  placeholder: 'name@example.com',
+  pattern: '[^@\\s]+@[^@\\s]+\\.[^@\\s]+',
+  msgMissing: 'Enter your email address',
+  msgInvalid: 'Enter an email address like name@example.com',
+};
+const nameProps = {
+  autocomplete: 'name',
+  placeholder: 'Aina Example',
+  minlength: 2,
+  msgMissing: 'Enter your name',
+  msgInvalid: 'Enter at least 2 characters for your name',
+};
+---
+
+<dialog class="fd-dialog" data-form-dialog aria-labelledby="fd-title">
+  <div class="fd-frame" data-dialog-frame>
+    <button type="button" class="fd-close" data-close aria-label="Close form">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></path></svg>
+    </button>
+    <div class="fd-sheet" data-dialog-body></div>
+  </div>
+</dialog>
+
+<!-- ============ 1. Member ============ -->
+<template id="form-tpl-member">
+  <div class="fd-view" data-form-view>
+    <header class="fd-head">
+      <FormPostmark top="MEMBERSHIP" idSuffix="member" />
+      <div>
+        <h2 id="fd-title" class="fd-title" tabindex="-1">{ge[0].title}</h2>
+        <p class="fd-intro">{ge[0].body}</p>
+      </div>
+    </header>
+    <p class="fd-demo">{demoNote}</p>
+    <form class="fd-form" novalidate data-form="member" aria-labelledby="fd-title">
+      <div class="fd-summary" data-summary role="alert" tabindex="-1" hidden></div>
+      <div class="fd-fields">
+        <div class="fd-pair">
+          <Field id="member-name" label="Your name" required {...nameProps} />
+          <Field id="member-email" label="Email" required {...emailProps} />
+        </div>
+        <Field
+          id="member-region"
+          label="UK city or region"
+          as="select"
+          required
+          prompt="Choose a region"
+          options={[...chapters, 'Not sure']}
+          msgMissing="Choose your UK city or region, or pick Not sure"
+        />
+        <Check id="member-updates" label="Send me event updates" />
+      </div>
+      <div class="fd-actions">
+        <button type="submit" class="btn btn--primary">Post it</button>
+        <button type="button" class="fd-cancel" data-close>Cancel</button>
+      </div>
+    </form>
+  </div>
+</template>
+
+<!-- ============ 2. Volunteer ============ -->
+<template id="form-tpl-volunteer">
+  <div class="fd-view" data-form-view>
+    <header class="fd-head">
+      <FormPostmark top="VOLUNTEERS" idSuffix="volunteer" />
+      <div>
+        <h2 id="fd-title" class="fd-title" tabindex="-1">{ctaVolunteer.label}</h2>
+        <p class="fd-intro">{ge[1].body}</p>
+      </div>
+    </header>
+    <p class="fd-demo">{demoNote}</p>
+    <form class="fd-form" novalidate data-form="volunteer" aria-labelledby="fd-title">
+      <div class="fd-summary" data-summary role="alert" tabindex="-1" hidden></div>
+      <div class="fd-fields">
+        <div class="fd-pair">
+          <Field id="volunteer-name" label="Your name" required {...nameProps} />
+          <Field id="volunteer-email" label="Email" required {...emailProps} />
+        </div>
+        <fieldset class="fd-field fd-group" data-field data-group-required data-msg-missing="Choose at least one area you'd like to help with" data-describedby="">
+          <legend class="fd-label">
+            Area of interest
+            <span class="fd-req"><span aria-hidden="true">*</span> required, pick one or more</span>
+          </legend>
+          <div class="fd-checks">
+            <Check id="volunteer-area-festival" name="volunteer-area" value="Festival day" label="Festival day" inGroup />
+            <Check id="volunteer-area-mentor" name="volunteer-area" value="Mentor a student" label="Mentor a student" inGroup />
+            <Check id="volunteer-area-helpline" name="volunteer-area" value="Helpline rota" label="Helpline rota" inGroup />
+          </div>
+          <p class="fd-error" id="volunteer-area-error" data-error hidden>
+            <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 1.5 19 18H1z" fill="currentColor"></path><path d="M10 7v5" stroke="#fff" stroke-width="2" stroke-linecap="round"></path><circle cx="10" cy="14.9" r="1.15" fill="#fff"></circle></svg>
+            <span><span class="sr-only">Error: </span><span data-error-text></span></span>
+          </p>
+        </fieldset>
+        <Field
+          id="volunteer-availability"
+          label="Availability"
+          as="select"
+          required
+          prompt="Choose when you're free"
+          options={['Weekdays', 'Weekends', 'Either']}
+          msgMissing="Choose when you're available"
+        />
+      </div>
+      <div class="fd-actions">
+        <button type="submit" class="btn btn--primary">Post it</button>
+        <button type="button" class="fd-cancel" data-close>Cancel</button>
+      </div>
+    </form>
+  </div>
+</template>
+
+<!-- ============ 3. Affiliate ============ -->
+<template id="form-tpl-affiliate">
+  <div class="fd-view" data-form-view>
+    <header class="fd-head">
+      <FormPostmark top="AFFILIATION" idSuffix="affiliate" />
+      <div>
+        <h2 id="fd-title" class="fd-title" tabindex="-1">{ge[2].title}</h2>
+        <p class="fd-intro">{ge[2].body}</p>
+      </div>
+    </header>
+    <p class="fd-demo">{demoNote}</p>
+    <form class="fd-form" novalidate data-form="affiliate" aria-labelledby="fd-title">
+      <div class="fd-summary" data-summary role="alert" tabindex="-1" hidden></div>
+      <div class="fd-fields">
+        <Field
+          id="affiliate-association"
+          label="Association name"
+          required
+          autocomplete="organization"
+          placeholder="Example Malaysian Society"
+          minlength={2}
+          msgMissing="Enter your association's name"
+          msgInvalid="Enter at least 2 characters for the association name"
+        />
+        <Field
+          id="affiliate-type"
+          label="Type"
+          as="select"
+          required
+          prompt="Choose a type"
+          options={['Campus society', 'Regional association', 'Other']}
+          msgMissing="Choose what kind of association it is"
+        />
+        <div class="fd-pair">
+          <Field id="affiliate-contact" label="Contact name" required {...nameProps} msgMissing="Enter a contact name" />
+          <Field id="affiliate-email" label="Email" required {...emailProps} />
+        </div>
+        <Field
+          id="affiliate-members"
+          label="Approximate number of members"
+          type="number"
+          inputmode="numeric"
+          required
+          min={1}
+          placeholder="40"
+          msgMissing="Enter roughly how many members you have"
+          msgInvalid="Enter a whole number, like 40"
+          msgRange="Enter a number of 1 or more"
+        />
+      </div>
+      <div class="fd-actions">
+        <button type="submit" class="btn btn--primary">Post it</button>
+        <button type="button" class="fd-cancel" data-close>Cancel</button>
+      </div>
+    </form>
+  </div>
+</template>
+
+<!-- ============ 4. Stall ============ -->
+<template id="form-tpl-stall">
+  <div class="fd-view" data-form-view>
+    <header class="fd-head">
+      <FormPostmark top="STALLS" idSuffix="stall" />
+      <div>
+        <h2 id="fd-title" class="fd-title" tabindex="-1">{ctaStalls.label}</h2>
+        <p class="fd-intro">{fest.name}, {fest.dates.display}</p>
+      </div>
+    </header>
+    <p class="fd-demo">{demoNote}</p>
+    <form class="fd-form" novalidate data-form="stall" aria-labelledby="fd-title">
+      <div class="fd-summary" data-summary role="alert" tabindex="-1" hidden></div>
+      <div class="fd-fields">
+        <Field
+          id="stall-business"
+          label="Business or group name"
+          required
+          autocomplete="organization"
+          placeholder="Kedai Example"
+          minlength={2}
+          msgMissing="Enter your business or group name"
+          msgInvalid="Enter at least 2 characters for the business or group name"
+        />
+        <div class="fd-pair">
+          <Field id="stall-contact" label="Contact name" required {...nameProps} msgMissing="Enter a contact name" />
+          <Field id="stall-email" label="Email" required {...emailProps} />
+        </div>
+        <Field
+          id="stall-type"
+          label="Stall type"
+          as="select"
+          required
+          prompt="Choose a stall type"
+          options={['Food', 'Craft', 'Community', 'Other']}
+          msgMissing="Choose a stall type"
+        />
+        <Field
+          id="stall-sell"
+          label="What will you sell?"
+          as="textarea"
+          required
+          hint="A short line, up to 200 characters."
+          placeholder="Example: nasi lemak and teh tarik"
+          maxlength={200}
+          counter
+          msgMissing="Tell us briefly what you'll sell"
+        />
+        <Check
+          id="stall-approval"
+          label="I understand stalls are subject to approval"
+          required
+          msgMissing="Tick the box to confirm you understand stalls are subject to approval"
+        />
+      </div>
+      <div class="fd-actions">
+        <button type="submit" class="btn btn--primary">Post it</button>
+        <button type="button" class="fd-cancel" data-close>Cancel</button>
+      </div>
+    </form>
+  </div>
+</template>
+
+<!-- ============ 5. Tickets (mock picker, not a checkout) ============ -->
+<template id="form-tpl-tickets">
+  <div class="fd-view" data-form-view>
+    <header class="fd-head">
+      <FormPostmark top="TICKETS" idSuffix="tickets" />
+      <div>
+        <h2 id="fd-title" class="fd-title" tabindex="-1">{heroTickets}</h2>
+        <p class="fd-intro">{fest.dates.display}, {fest.hours}</p>
+      </div>
+    </header>
+    <p class="fd-demo">{demoNote}</p>
+    <form class="fd-form" novalidate data-form="tickets" aria-labelledby="fd-title">
+      <div class="fd-summary" data-summary role="alert" tabindex="-1" hidden></div>
+      <div class="fd-fields">
+        <fieldset class="fd-field fd-group" data-field data-tickets data-msg-missing="Choose at least one ticket" data-describedby="">
+          <legend class="fd-label">
+            Tickets
+            <span class="fd-req"><span aria-hidden="true">*</span> required, choose at least one</span>
+          </legend>
+          <ul class="fd-tix" role="list">
+            {
+              fest.tickets.map((t, i) => (
+                <li class="fd-tix__row" data-ticket data-price={t.price} data-type={t.type} data-until={ticketUntil[i] || undefined}>
+                  <span class="fd-tix__info">
+                    <label class="fd-tix__type" for={`tix-qty-${i}`}>{t.type}</label>
+                    <span class="fd-tix__price" id={`tix-price-${i}`}>{t.price}</span>
+                    <span class="fd-tix__closed" id={`tix-closed-${i}`} hidden>No longer available</span>
+                  </span>
+                  <span class="fd-step">
+                    <button type="button" class="fd-step__btn" data-step="-1" aria-label={`Remove one: ${t.type}`} aria-controls={`tix-qty-${i}`}>
+                      <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 10h12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" /></svg>
+                    </button>
+                    <input
+                      class="fd-step__qty"
+                      id={`tix-qty-${i}`}
+                      name={`tix-qty-${i}`}
+                      type="number"
+                      inputmode="numeric"
+                      min="0"
+                      max="10"
+                      step="1"
+                      value="0"
+                      aria-describedby={`tix-price-${i}`}
+                      data-qty
+                    />
+                    <button type="button" class="fd-step__btn" data-step="1" aria-label={`Add one: ${t.type}`} aria-controls={`tix-qty-${i}`}>
+                      <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 10h12M10 4v12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" /></svg>
+                    </button>
+                  </span>
+                </li>
+              ))
+            }
+          </ul>
+          <p class="fd-total" aria-live="polite" aria-atomic="true">Total <strong data-total>£0</strong></p>
+          <p class="fd-error" id="tickets-error" data-error hidden>
+            <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 1.5 19 18H1z" fill="currentColor"></path><path d="M10 7v5" stroke="#fff" stroke-width="2" stroke-linecap="round"></path><circle cx="10" cy="14.9" r="1.15" fill="#fff"></circle></svg>
+            <span><span class="sr-only">Error: </span><span data-error-text></span></span>
+          </p>
+        </fieldset>
+        <div class="fd-pair">
+          <Field id="tickets-name" label="Your name" required {...nameProps} />
+          <Field id="tickets-email" label="Email" required {...emailProps} />
+        </div>
+      </div>
+      <div class="fd-actions">
+        <button type="submit" class="btn btn--primary">Post it</button>
+        <button type="button" class="fd-cancel" data-close>Cancel</button>
+      </div>
+    </form>
+  </div>
+</template>
+
+<!-- ============ Success: the "stamped" confirmation ============ -->
+<template id="form-tpl-sent">
+  <div class="fd-sent">
+    <FormPostmark top="POSTED" idSuffix="sent" posted />
+    <h2 id="fd-sent-title" class="fd-sent__title">Posted!</h2>
+    <p class="fd-sent__line">Thank you. This was a demo, so nothing was sent or saved.</p>
+    <div class="fd-sent__summary" data-sent-summary hidden>
+      <p class="fd-sent__label">Your demo ticket choice</p>
+      <ul class="fd-sent__list" role="list" data-sent-list></ul>
+      <p class="fd-sent__total">Total <strong data-sent-total></strong></p>
+    </div>
+    <button type="button" class="btn btn--primary" data-close data-sent-close>Close</button>
+  </div>
+</template>
+
+<script>
+  import '../scripts/form-dialog.ts';
+</script>
+
+<style is:global>
+  /* ---------- Dialog shell ---------- */
+  html.fd-lock {
+    overflow: hidden;
+    padding-right: var(--fd-scrollbar, 0px); /* keeps the page from shifting when its scrollbar goes */
+  }
+
+  .fd-dialog {
+    --focus: var(--navy);
+    width: min(40rem, calc(100% - 2rem));
+    max-width: none;
+    max-height: calc(100dvh - 2rem);
+    margin: auto; /* the global reset zeroes the native centring */
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    overflow: visible;
+  }
+  .fd-dialog[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  .fd-dialog::backdrop {
+    background: rgb(11 16 51 / 0.62);
+  }
+
+  /* airmail paper: striped border, faint ruled lines that scroll with the letter */
+  .fd-frame {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    border: var(--stripe-unit) solid transparent;
+    border-radius: var(--radius-m);
+    background:
+      linear-gradient(var(--card), var(--card)) padding-box,
+      var(--stripe) border-box;
+    box-shadow: 0 24px 48px -24px rgb(0 0 0 / 0.6);
+  }
+  .fd-sheet {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: clamp(1.25rem, 4vw, 2.25rem);
+    background:
+      repeating-linear-gradient(to bottom, transparent 0 calc(2rem - 1px), rgb(70 80 110 / 0.07) calc(2rem - 1px) 2rem) local,
+      var(--card);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .fd-dialog[open] .fd-frame {
+      animation: fd-rise 200ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
+    }
+  }
+  @keyframes fd-rise {
+    from { opacity: 0; transform: translateY(14px); }
+  }
+
+  .fd-close {
+    position: absolute;
+    z-index: 2;
+    top: 0.5rem;
+    right: 0.5rem;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    background: var(--card);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .fd-close:hover { background: var(--paper); }
+  .fd-close svg { width: 1.25rem; height: 1.25rem; }
+
+  /* ---------- Letter head ---------- */
+  .fd-head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-s);
+    padding-right: 2.5rem; /* clear the close button */
+    margin-bottom: var(--space-m);
+  }
+  .fd-postmark {
+    width: 4.25rem;
+    height: auto;
+    color: var(--navy);
+    transform: rotate(-8deg);
+    opacity: 0.88;
+  }
+  .fd-title {
+    font-size: var(--step-3);
+    color: var(--ink);
+  }
+  .fd-title:focus { outline: none; }
+  .fd-title:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+  .fd-intro {
+    margin-top: var(--space-3xs);
+    color: var(--ink-muted);
+    font-size: var(--step-0);
+    line-height: 1.45;
+  }
+
+  /* demo note: a yellow customs sticker with a striped tab */
+  .fd-demo {
+    position: relative;
+    max-width: none;
+    margin-bottom: var(--space-m);
+    padding: var(--space-xs) var(--space-s) var(--space-xs) calc(var(--space-s) + 0.875rem);
+    background: var(--yellow);
+    color: var(--ink);
+    border: 1px solid var(--ink);
+    border-radius: var(--radius-s);
+    font-size: 0.9375rem;
+    font-weight: var(--fw-bold);
+    line-height: 1.4;
+  }
+  .fd-demo::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 0.625rem;
+    --stripe-unit: 0.25rem;
+    background: var(--stripe);
+    border-right: 1px solid var(--ink);
+    border-radius: var(--radius-s) 0 0 var(--radius-s);
+  }
+
+  /* ---------- Fields ---------- */
+  .fd-fields {
+    display: grid;
+    gap: var(--space-m);
+  }
+  .fd-pair {
+    display: grid;
+    gap: var(--space-m);
+  }
+  @media (min-width: 40em) {
+    .fd-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  .fd-field { min-width: 0; }
+  .fd-group {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .fd-label {
+    display: block;
+    margin-bottom: var(--space-3xs);
+    padding: 0;
+    font-weight: var(--fw-bold);
+    font-size: var(--step-0);
+    line-height: 1.35;
+  }
+  .fd-req {
+    margin-left: 0.4em;
+    font-weight: var(--fw-regular);
+    font-size: 0.875rem;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+  .fd-req > span[aria-hidden] {
+    color: var(--red);
+    font-weight: var(--fw-bold);
+  }
+  .fd-hint {
+    margin-bottom: var(--space-3xs);
+    color: var(--ink-muted);
+    font-size: 0.9375rem;
+  }
+
+  .fd-control {
+    display: block;
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.625rem;
+    border: 0;
+    border-bottom: 2px solid var(--ink);
+    border-radius: var(--radius-s) var(--radius-s) 0 0;
+    background: #f3f5fa;
+    font-size: 1.0625rem; /* 17px: no iOS zoom */
+    line-height: 1.4;
+  }
+  .fd-control::placeholder { color: #6b7390; opacity: 1; }
+  select.fd-control {
+    appearance: none;
+    padding-right: 2.75rem;
+    cursor: pointer;
+  }
+  /* chevron drawn in CSS (no image request) */
+  .fd-select {
+    position: relative;
+    display: block;
+  }
+  .fd-select::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: 1rem;
+    width: 0.55rem;
+    height: 0.55rem;
+    border-right: 2.5px solid var(--ink);
+    border-bottom: 2.5px solid var(--ink);
+    transform: translateY(-70%) rotate(45deg);
+    pointer-events: none;
+  }
+  textarea.fd-control {
+    min-height: 6.5rem;
+    resize: vertical;
+  }
+  .fd-control:focus {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+    border-bottom-color: var(--red);
+    background-color: #fff;
+  }
+  .fd-control[aria-invalid='true'] {
+    border-bottom: 3px solid var(--red);
+    background-color: #fcf0f2;
+  }
+
+  .fd-count {
+    margin-top: var(--space-3xs);
+    color: var(--ink-muted);
+    font-size: 0.875rem;
+    text-align: right;
+    max-width: none;
+  }
+
+  .fd-checks { display: grid; }
+  .fd-check {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-xs);
+    min-height: 2.75rem;
+    padding-block: 0.55rem;
+    cursor: pointer;
+    line-height: 1.4;
+  }
+  .fd-check input {
+    flex: none;
+    width: 1.375rem;
+    height: 1.375rem;
+    margin: 0;
+    accent-color: var(--red);
+    cursor: pointer;
+  }
+  .fd-check input:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+  }
+  .fd-group[aria-invalid='true'] .fd-checks,
+  .fd-field:has(> .fd-check input[aria-invalid='true']) .fd-check {
+    border-left: 3px solid var(--red);
+    padding-left: var(--space-xs);
+  }
+
+  .fd-error {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.4rem;
+    margin-top: var(--space-2xs);
+    color: var(--red);
+    font-weight: var(--fw-bold);
+    font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+  .fd-error[hidden] { display: none; }
+  .fd-error svg {
+    flex: none;
+    width: 1.125rem;
+    height: 1.125rem;
+    margin-top: 0.1em;
+  }
+
+  /* error summary: a red-edged slip pinned to the top of the form */
+  .fd-summary {
+    margin-bottom: var(--space-m);
+    padding: var(--space-s) var(--space-s) var(--space-s) var(--space-m);
+    border: 2px solid var(--red);
+    border-left-width: 0.5rem;
+    border-radius: var(--radius-s);
+    background: #fff;
+  }
+  .fd-summary:focus { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .fd-summary h3 {
+    font-size: var(--step-1);
+    color: var(--red);
+    margin-bottom: var(--space-2xs);
+  }
+  .fd-summary ul {
+    margin: 0;
+    padding-left: 1.1rem;
+    display: grid;
+    gap: var(--space-3xs);
+  }
+  .fd-summary li { padding-block: 0.3rem; }
+  .fd-summary a {
+    color: var(--red);
+    font-weight: var(--fw-bold);
+  }
+
+  /* ---------- Actions ---------- */
+  .fd-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-m);
+    margin-top: var(--space-l);
+  }
+  .fd-cancel {
+    min-height: 2.75rem;
+    padding: 0 var(--space-2xs);
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font-weight: var(--fw-bold);
+    text-decoration: underline;
+    text-decoration-color: var(--red);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+  .fd-cancel:hover { text-decoration-thickness: 2.5px; }
+
+  /* ---------- Ticket picker ---------- */
+  .fd-tix {
+    display: grid;
+    gap: var(--space-2xs);
+    margin: var(--space-2xs) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .fd-tix__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2xs) var(--space-s);
+    padding: var(--space-xs) var(--space-xs) var(--space-xs) var(--space-s);
+    background: #fff;
+    border: 1px solid var(--ink);
+    border-left: 0.375rem solid var(--navy);
+    border-radius: var(--radius-s);
+  }
+  .fd-tix__row.is-closed { border-left-color: var(--line); background: var(--paper); }
+  .fd-tix__info {
+    display: grid;
+    flex: 1 1 10rem;
+    min-width: 0;
+  }
+  .fd-tix__type {
+    font-weight: var(--fw-bold);
+    line-height: 1.35;
+  }
+  .fd-tix__price {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    color: var(--red);
+  }
+  .fd-tix__closed { color: var(--ink-muted); font-size: 0.9375rem; }
+  .fd-step {
+    display: inline-flex;
+    align-items: center;
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-s);
+    background: #fff;
+  }
+  .fd-step__btn {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: var(--paper);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .fd-step__btn:hover { background: #dfe5f0; }
+  .fd-step__btn[aria-disabled='true'] { color: #8d94ab; cursor: not-allowed; background: #f6f7fa; }
+  .fd-step__btn svg { width: 1.125rem; height: 1.125rem; }
+  .fd-step__qty {
+    width: 3rem;
+    height: 2.75rem;
+    border: 0;
+    border-inline: 2px solid var(--ink);
+    text-align: center;
+    font-size: 1.125rem;
+    font-weight: var(--fw-bold);
+    background: #fff;
+    appearance: textfield;
+    -moz-appearance: textfield;
+  }
+  .fd-step__qty::-webkit-inner-spin-button,
+  .fd-step__qty::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  .fd-step__qty:focus { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .fd-step__qty:disabled { color: #8d94ab; background: #f6f7fa; }
+  .fd-total {
+    display: flex;
+    justify-content: flex-end;
+    align-items: baseline;
+    gap: var(--space-xs);
+    max-width: none;
+    margin-top: var(--space-s);
+    padding-top: var(--space-xs);
+    border-top: 2px dashed var(--line);
+    font-weight: var(--fw-bold);
+  }
+  .fd-total strong {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: var(--step-3);
+    color: var(--ink);
+    min-width: 4ch;
+    text-align: right;
+  }
+  .fd-group[aria-invalid='true'] .fd-tix__row { border-color: var(--red); }
+
+  /* ---------- Success: stamped confirmation ---------- */
+  .fd-sent {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-s);
+    padding-block: var(--space-s) var(--space-xs);
+  }
+  .fd-postmark--posted {
+    width: min(15rem, 85%);
+    color: var(--red);
+    transform: rotate(-6deg);
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .fd-postmark--posted {
+      animation: fd-stamp 260ms cubic-bezier(0.3, 1.4, 0.5, 1) both;
+    }
+  }
+  @keyframes fd-stamp {
+    from { opacity: 0; transform: rotate(-6deg) scale(1.08); }
+    to { opacity: 1; transform: rotate(-6deg) scale(1); }
+  }
+  .fd-sent__title {
+    font-size: var(--step-4);
+    color: var(--red);
+  }
+  .fd-sent__title:focus { outline: none; }
+  .fd-sent__line { font-size: var(--step-1); line-height: 1.45; }
+  .fd-sent__summary {
+    width: 100%;
+    padding: var(--space-s);
+    border: 1px dashed var(--ink-muted);
+    border-radius: var(--radius-s);
+    background: #fff;
+  }
+  .fd-sent__label { font-weight: var(--fw-bold); margin-bottom: var(--space-3xs); }
+  .fd-sent__list { padding-left: 1.1rem; margin: 0; }
+  .fd-sent__total { margin-top: var(--space-2xs); }
+  .fd-sent__total strong { font-family: var(--font-display); font-weight: 400; font-size: var(--step-1); }
+  .fd-sent .btn { margin-top: var(--space-xs); }
+
+  /* ---------- Inline fallback (no <dialog> support) ---------- */
+  .fd-inline {
+    margin-top: var(--space-l);
+    border: var(--stripe-unit) solid transparent;
+    border-radius: var(--radius-m);
+    background:
+      repeating-linear-gradient(to bottom, transparent 0 calc(2rem - 1px), rgb(70 80 110 / 0.07) calc(2rem - 1px) 2rem) padding-box,
+      linear-gradient(var(--card), var(--card)) padding-box,
+      var(--stripe) border-box;
+    color: var(--ink);
+    --focus: var(--navy);
+  }
+
+  /* ---------- Small screens: full-width sheet, sticky actions ---------- */
+  @media (max-width: 39.99em) {
+    .fd-dialog {
+      width: 100%;
+      max-height: 100dvh;
+      height: 100dvh;
+      margin: 0;
+    }
+    .fd-frame {
+      --stripe-unit: 0.5rem;
+      border-radius: 0;
+    }
+    .fd-sheet { padding: var(--space-m) var(--space-s) 0; }
+    .fd-head { margin-bottom: var(--space-s); }
+    .fd-head .fd-postmark { width: 3.5rem; }
+    .fd-dialog .fd-actions {
+      position: sticky;
+      bottom: 0;
+      z-index: 1;
+      margin-inline: calc(-1 * var(--space-s));
+      padding: var(--space-xs) var(--space-s);
+      background: var(--card);
+      border-top: 1px solid var(--line);
+      box-shadow: 0 -10px 18px -14px rgb(28 35 64 / 0.45);
+    }
+    .fd-dialog .fd-actions .btn { flex: 1; }
+    .fd-sent { padding-bottom: var(--space-l); }
+  }
+</style>

@@ -176,3 +176,13 @@ a:hover { text-decoration-thickness: 2.5px; }
     radial-gradient(var(--r), #0000 98%, #000) round calc(-1.5 * var(--r)) calc(-1.5 * var(--r)) / calc(3 * var(--r)) calc(3 * var(--r)),
     linear-gradient(#000 0 0) no-repeat 50% / calc(100% - 3 * var(--r)) calc(100% - 3 * var(--r));
 }
+
+/* Shown only when JavaScript is off, next to the buttons that open the mock forms */
+.noscript-note {
+  margin-top: var(--space-s);
+  padding: var(--space-xs) var(--space-s);
+  border: 2px dashed currentColor;
+  border-radius: var(--radius-s);
+  font-weight: var(--fw-bold);
+  font-size: 0.9375rem;
+}

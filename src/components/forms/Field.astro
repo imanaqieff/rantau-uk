@@ -1,0 +1,119 @@
+---
+/**
+ * One line on a paper form: label above, bottom-border control, optional hint and an
+ * error line the script fills in. Lives inside the <template>s of FormDialog.
+ */
+interface Props {
+  id: string;
+  label: string;
+  as?: 'input' | 'select' | 'textarea';
+  type?: string;
+  required?: boolean;
+  autocomplete?: string;
+  placeholder?: string;
+  hint?: string;
+  /** select options; an empty first option prompts the choice */
+  options?: string[];
+  prompt?: string;
+  min?: number;
+  max?: number;
+  minlength?: number;
+  maxlength?: number;
+  inputmode?: 'numeric' | 'email' | 'text';
+  pattern?: string;
+  /** custom messages read by the script */
+  msgMissing?: string;
+  msgInvalid?: string;
+  msgRange?: string;
+  /** visible character counter (textarea) */
+  counter?: boolean;
+}
+
+const {
+  id,
+  label,
+  as = 'input',
+  type = 'text',
+  required = false,
+  autocomplete,
+  placeholder,
+  hint,
+  options = [],
+  prompt = 'Choose one',
+  min,
+  max,
+  minlength,
+  maxlength,
+  inputmode,
+  pattern,
+  msgMissing,
+  msgInvalid,
+  msgRange,
+  counter = false,
+} = Astro.props;
+
+const hintId = hint ? `${id}-hint` : undefined;
+const describedBy = [hintId].filter(Boolean).join(' ') || undefined;
+const common = {
+  id,
+  name: id,
+  class: 'fd-control',
+  required,
+  autocomplete,
+  'aria-describedby': describedBy,
+  'data-describedby': describedBy ?? '',
+  'data-msg-missing': msgMissing,
+  'data-msg-invalid': msgInvalid,
+  'data-msg-range': msgRange,
+};
+---
+
+<div class="fd-field" data-field>
+  <label class="fd-label" for={id}>
+    {label}
+    {required && <span class="fd-req"><span aria-hidden="true">*</span> required</span>}
+  </label>
+  {hint && <p class="fd-hint" id={hintId}>{hint}</p>}
+
+  {
+    as === 'select' ? (
+      <span class="fd-select">
+        <select {...common}>
+          <option value="">{prompt}</option>
+          {options.map((o) => <option value={o}>{o}</option>)}
+        </select>
+      </span>
+    ) : as === 'textarea' ? (
+      <textarea {...common} rows="4" maxlength={maxlength} minlength={minlength} placeholder={placeholder} />
+    ) : (
+      <input
+        {...common}
+        type={type}
+        placeholder={placeholder}
+        min={min}
+        max={max}
+        minlength={minlength}
+        maxlength={maxlength}
+        inputmode={inputmode}
+        pattern={pattern}
+        spellcheck={type === 'email' ? 'false' : undefined}
+      />
+    )
+  }
+
+  {
+    counter && maxlength && (
+      <>
+        <p class="fd-count" aria-hidden="true">
+          <span data-char-count>0</span> / {maxlength}
+        </p>
+        <span class="sr-only" aria-live="polite" data-count-live data-max={maxlength} />
+      </>
+    )
+  }
+
+  <p class="fd-error" id={`${id}-error`} data-error hidden>
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 1.5 19 18H1z" fill="currentColor"></path><path d="M10 7v5" stroke="#fff" stroke-width="2" stroke-linecap="round"></path><circle cx="10" cy="14.9" r="1.15" fill="#fff"></circle></svg>
+    <span><span class="sr-only">Error: </span><span data-error-text></span></span>
+  </p>
+</div>
