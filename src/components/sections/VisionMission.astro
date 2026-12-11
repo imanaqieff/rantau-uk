@@ -1,10 +1,389 @@
 ---
 import content from '../../data/content.json';
 import SectionShell from '../SectionShell.astro';
-const { vision_mission } = content;
-// TODO (vision step): mission, 4 commitments with original SVG icons, 3 values.
+const { vision_mission: vm, about } = content;
+
+// Icons follow each commitment's icon_hint (not displayed), in list order.
+const iconKeys = ['connect', 'support', 'celebrate', 'give'] as const;
+
+// One ink per value stamp, all AA on paper (red 6.0:1, navy 16.5:1, green 5.6:1)
+const inks = ['var(--red)', 'var(--navy)', 'var(--green)'];
+const ringTurns = [-14, 8, -4];
 ---
 
 <SectionShell id="vision" title="Vision & mission">
-  <p class="lead">{vision_mission.vision}</p>
+  <div class="vm">
+    <!-- 1. The letter: vision + mission -->
+    <div class="vm-letter">
+      <p class="typed-label" id="vision-label">Vision</p>
+      <p class="vm-letter__vision">{vm.vision}</p>
+      <p class="typed-label vm-letter__mission-label" id="mission-label">Mission</p>
+      <p class="vm-letter__mission">{vm.mission}</p>
+    </div>
+
+    <!-- 2. The customs declaration: commitments -->
+    <div class="declaration">
+      <p class="typed-label declaration__label" id="commitments-label">Commitments</p>
+      <ol class="declaration__rows" role="list" aria-labelledby="commitments-label">
+        {
+          vm.commitments.map((c, i) => (
+            <li class="row">
+              <span class="row__no" aria-hidden="true">
+                {i + 1}
+              </span>
+              <svg class="row__tick" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <rect x="2" y="4" width="18" height="18" fill="#fff" stroke="#1c2340" stroke-width="1.5" />
+                <path d="M5.5 12.5 L10 18 L21.5 2.5" fill="none" stroke="#b4182d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <div class="row__text">
+                <h3 class="row__title">{c.title}</h3>
+                <p class="row__body">{c.body}</p>
+              </div>
+              <svg
+                class="row__icon"
+                viewBox="0 0 48 48"
+                aria-hidden="true"
+                focusable="false"
+                fill="none"
+                stroke="#0b1033"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                {iconKeys[i] === 'connect' && (
+                  <>
+                    <path d="M24 24 L10 12 M24 24 L39 14 M24 24 L14 39 M24 24 L37 37" stroke-dasharray="3 3.5" />
+                    <circle cx="10" cy="12" r="4" fill="#fff" />
+                    <circle cx="39" cy="14" r="4" fill="#fff" />
+                    <circle cx="14" cy="39" r="4" fill="#fff" />
+                    <circle cx="37" cy="37" r="4" fill="#fff" />
+                    <circle cx="24" cy="24" r="6" fill="#b4182d" />
+                  </>
+                )}
+                {iconKeys[i] === 'support' && (
+                  <>
+                    <path d="M24 22 c-7 -4.5 -9 -9 -6 -12 c2 -2 5 -1.6 6 0.8 c1 -2.4 4 -2.8 6 -0.8 c3 3 1 7.5 -6 12 Z" fill="#b4182d" stroke="#b4182d" stroke-width="1.5" />
+                    <path d="M6 30 h6 l6 4 h8 a2.5 2.5 0 0 1 0 5 h-7" />
+                    <path d="M18 39 h10 l11 -7 a2.6 2.6 0 0 0 -3 -4 l-8 4.5" />
+                    <path d="M6 41 h6 l4 2 h12" />
+                  </>
+                )}
+                {iconKeys[i] === 'celebrate' && (
+                  <g transform="translate(24 21) scale(0.95) translate(-32 -28)">
+                    <path d="M32 17 C24 17 15 19 11 25 C18 25 26 27 32 31 C38 27 46 25 53 25 C49 19 40 17 32 17 Z" fill="#0b1033" />
+                    <path d="M32 9 L35 14 L32 17 L29 14 Z" fill="#b4182d" stroke="#b4182d" stroke-width="1" />
+                    <path d="M32 30 V39" />
+                    <path d="M19 38 C22 47.5 42 47.5 45 38 C40 42.5 24 42.5 19 38 Z" fill="#b4182d" stroke="#b4182d" stroke-width="1" />
+                    <path d="M32 20.5 L34.5 23.5 L32 26.5 L29.5 23.5 Z" fill="#f5c400" stroke="none" />
+                    <path d="M36 44 c4 4 10 6 16 5" stroke-width="1.5" />
+                  </g>
+                )}
+                {iconKeys[i] === 'give' && (
+                  <>
+                    <path d="M8 42 H40" />
+                    <path d="M24 42 V22" stroke="#2e6b4f" />
+                    <path d="M24 30 c-8 0 -12 -5 -12 -11 c7 0 12 4 12 11 Z" fill="#2e6b4f" stroke="#2e6b4f" />
+                    <path d="M24 25 c0 -6 4 -10 11 -10 c0 6 -4 10 -11 10 Z" fill="#fff" stroke="#2e6b4f" />
+                    <path d="M38 34 V6 M33 11 l5 -5 l5 5" stroke="#b4182d" />
+                  </>
+                )}
+              </svg>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+
+    <!-- 3. Values: rubber-stamp "cop" impressions -->
+    <div class="values-block">
+      <p class="typed-label" id="values-label">Values</p>
+      <dl class="values">
+        {
+          vm.values.map((v, i) => (
+            <div class="value" style={`--cop-ink: ${inks[i]}; --turn: ${ringTurns[i]}deg`} data-cop>
+              <dt class="cop">
+                <svg class="cop__ring" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+                  <defs>
+                    <path id={`cop-arc-${i}`} d="M60 60 m-44 0 a44 44 0 1 1 88 0 a44 44 0 1 1 -88 0" />
+                  </defs>
+                  <g filter="url(#cop-ink)">
+                    <circle cx="60" cy="60" r="56" fill="none" stroke="currentColor" stroke-width="3.5" />
+                    <circle cx="60" cy="60" r="38" fill="none" stroke="currentColor" stroke-width="1.5" />
+                    <text font-family="Libre Franklin, Arial, sans-serif" font-size="10.5" font-weight="600" fill="currentColor">
+                      <textPath href={`#cop-arc-${i}`} startOffset="0" textLength="268" lengthAdjust="spacing">
+                        {`${about.name.toUpperCase()} · `.repeat(2)}
+                      </textPath>
+                    </text>
+                  </g>
+                </svg>
+                <span class="cop__word" lang="ms">
+                  {v.name}
+                </span>
+              </dt>
+              <dd class="value__meaning">{v.meaning}</dd>
+            </div>
+          ))
+        }
+      </dl>
+
+      <!-- Shared ink texture: slight wobble + speckled gaps, applied to the stamp rings only -->
+      <svg width="0" height="0" class="defs" aria-hidden="true" focusable="false">
+        <filter id="cop-ink" x="-5%" y="-5%" width="110%" height="110%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="7" result="noise" />
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.6" result="wobble" />
+          <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -6 4.3" result="speckle" />
+          <feComposite in="wobble" in2="speckle" operator="in" />
+        </filter>
+      </svg>
+    </div>
+  </div>
 </SectionShell>
+
+<style>
+  .vm {
+    display: grid;
+    gap: var(--space-xl);
+  }
+
+  /* Small typed form labels (ours) */
+  .typed-label {
+    font-size: var(--step--1);
+    font-weight: var(--fw-bold);
+    letter-spacing: 0.04em;
+    color: var(--ink-muted);
+  }
+
+  /* ---------- 1. Letter ---------- */
+  .vm-letter {
+    position: relative;
+    padding: clamp(1.5rem, 5vw, 3.5rem);
+    padding-left: calc(var(--stripe-unit) + clamp(1.5rem, 5vw, 3.5rem));
+    background: var(--card);
+    box-shadow: var(--shadow-paper);
+  }
+  /* airmail stripe down the left edge */
+  .vm-letter::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--stripe-unit);
+    background: var(--stripe);
+  }
+
+  .vm-letter__vision {
+    margin-top: var(--space-2xs);
+    max-width: 22ch;
+    font-family: var(--font-display);
+    font-size: var(--step-4);
+    line-height: 1.15;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+
+  .vm-letter__mission-label {
+    margin-top: var(--space-l);
+    padding-top: var(--space-m);
+    border-top: 1px solid var(--line);
+  }
+  .vm-letter__mission {
+    margin-top: var(--space-2xs);
+    max-width: 44ch;
+    font-size: var(--step-1);
+    line-height: 1.5;
+  }
+
+  /* ---------- 2. Customs declaration form ---------- */
+  .declaration {
+    align-self: start;
+    background: var(--card);
+    border: 1.5px solid var(--ink);
+  }
+  .declaration__label {
+    max-width: none;
+    padding: var(--space-xs) var(--space-s);
+    border-bottom: 1.5px solid var(--ink);
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .declaration__rows {
+    padding: 0;
+    list-style: none;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 1.5rem 1fr 2.5rem;
+    grid-template-rows: auto auto;
+    column-gap: var(--space-xs);
+    padding: var(--space-s);
+  }
+  .row + .row {
+    border-top: 1px solid var(--ink);
+  }
+
+  .row__no {
+    grid-column: 1;
+    grid-row: 1;
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    line-height: 1.2;
+    color: var(--ink-muted);
+  }
+  .row__tick {
+    grid-column: 1;
+    grid-row: 2;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-top: var(--space-2xs);
+  }
+  .row__text {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  .row__title {
+    font-size: var(--step-1);
+    line-height: 1.2;
+    color: var(--ink);
+  }
+  .row__body {
+    margin-top: var(--space-3xs);
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+  .row__icon {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  /* ---------- 3. Cop stamps ---------- */
+  .values-block .typed-label {
+    margin-bottom: var(--space-m);
+  }
+  .defs {
+    position: absolute;
+  }
+
+  .values {
+    display: grid;
+    gap: var(--space-l);
+  }
+
+  .value {
+    display: flex;
+    align-items: center;
+    gap: var(--space-m);
+  }
+
+  .cop {
+    position: relative;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 9.5rem;
+    aspect-ratio: 1;
+    font-size: 1.0625rem; /* word size scales with the stamp */
+    color: var(--cop-ink);
+  }
+  .cop__ring {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: rotate(var(--turn));
+    opacity: 0.9;
+  }
+  .cop__word {
+    position: relative;
+    max-width: 5.6rem;
+    font-family: var(--font-display);
+    font-size: 1em;
+    line-height: 1.1;
+    text-align: center;
+    color: var(--cop-ink);
+    overflow-wrap: normal;
+  }
+
+  .value__meaning {
+    max-width: 24ch;
+    font-size: var(--step-0);
+    line-height: 1.5;
+  }
+
+  /* Press-in on first view (JS adds .is-pressed). No motion = no animation. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .cop {
+      opacity: 0;
+      transform: scale(1.08);
+      transition:
+        opacity 160ms ease-out,
+        transform 260ms cubic-bezier(0.3, 0.7, 0.4, 1);
+    }
+    :global(.js) .is-pressed .cop {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  /* ---------- Layout breakpoints ---------- */
+  /* Tablet: three across, meaning under each stamp */
+  @media (min-width: 40em) {
+    .values {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .value {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .cop {
+      width: 10.5rem;
+      font-size: 1.125rem;
+    }
+    .cop__word { max-width: 6.3rem; }
+  }
+
+  @media (min-width: 64em) {
+    .vm {
+      grid-template-columns: 1.2fr 1fr;
+      column-gap: var(--space-xl);
+      row-gap: var(--space-2xl);
+    }
+    .values-block {
+      grid-column: 1 / -1;
+    }
+    .declaration { align-self: center; }
+    .value {
+      flex-direction: row;
+      align-items: center;
+    }
+
+    .values {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    /* stagger the three impressions so they don't sit on one rigid line */
+    .value:nth-child(2) { margin-top: var(--space-l); }
+    .value:nth-child(3) { margin-top: calc(var(--space-l) * -0.25); }
+  }
+</style>
+
+<script>
+  const values = document.querySelectorAll<HTMLElement>('[data-cop]');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (reduce || !('IntersectionObserver' in window)) {
+    values.forEach((v) => v.classList.add('is-pressed'));
+  } else {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add('is-pressed');
+          observer.unobserve(entry.target);
+        }
+      },
+      { threshold: 0.6 },
+    );
+    values.forEach((v) => observer.observe(v));
+  }
+</script>

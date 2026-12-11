@@ -15,6 +15,7 @@
   --red-deep: #8f1223;     /* hover/pressed red */
   --navy: #0b1033;         /* airmail stripe blue, night section */
   --yellow: #f5c400;       /* stamp yellow: fills, or accents on navy */
+  --green: #2e6b4f;        /* pandan green ink, small accents (5.6:1 on paper) */
   --line: #c9d1e1;         /* hairlines, perforation shadows on paper */
 
   --focus: var(--navy);    /* overridden to --yellow on navy */
