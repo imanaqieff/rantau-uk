@@ -1,13 +1,993 @@
 ---
 import content from '../../data/content.json';
-import SectionShell from '../SectionShell.astro';
-const { flagship_event: festival } = content;
-// TODO (festival step): string lights, highlights, postcard map, timetable tabs, ticket stubs, CTAs + modal.
+const { flagship_event: fest } = content;
+
+// ---------- String lights: bulbs hang from sagging wire swags ----------
+const SPAN = 240; // distance between hang points
+const SAG = 44; // control-point drop (actual sag = SAG / 2)
+const WIDTH = 1440;
+const PER_SPAN = 5;
+const swags = Array.from({ length: WIDTH / SPAN }, (_, s) => s * SPAN);
+const wirePath = swags.map((x) => `M${x} 6 Q${x + SPAN / 2} ${6 + SAG} ${x + SPAN} 6`).join(' ');
+const bulbColours = ['#f5c400', '#ffe7a3', '#f5c400', '#ff9b6a', '#ffe7a3'];
+const bulbs = swags.flatMap((x0, s) =>
+  Array.from({ length: PER_SPAN }, (_, k) => {
+    const t = (k + 1) / (PER_SPAN + 1);
+    const x = x0 + SPAN * t;
+    const y = (1 - t) * (1 - t) * 6 + 2 * (1 - t) * t * (6 + SAG) + t * t * 6;
+    return { x, y, i: s * PER_SPAN + k, colour: bulbColours[(s + k) % bulbColours.length] };
+  }),
+);
+
+// ---------- Highlights: icon per icon_hint, in JSON order ----------
+const iconIds = ['icon-bowl', 'icon-stage', 'icon-kite', 'icon-talk', 'icon-lantern'];
+// map label positions (x, y of the number badge) per highlight, in JSON order
+const mapSpots = [
+  { x: 92, y: 100, side: 'right' },
+  { x: 478, y: 40, side: 'left' },
+  { x: 96, y: 258, side: 'right' },
+  { x: 360, y: 276, side: 'right' },
+  { x: 488, y: 236, side: 'right' },
+];
+
+// ---------- Programme ----------
+// datetime attributes from dates.start (behaviour only, not displayed)
+const startDate = new Date(`${fest.dates.start}T00:00:00Z`);
+const isoDay = (offset: number) => {
+  const d = new Date(startDate);
+  d.setUTCDate(d.getUTCDate() + offset);
+  return d.toISOString().slice(0, 10);
+};
+const specialRows = new Set(['0-18:00', '0-20:00']);
+
+// ---------- CTAs ----------
+const [ctaTickets, ctaVolunteer, ctaStalls] = fest.ctas;
+
+// Countdown target from CLAUDE.md: gates open 11:00 BST on 12 June 2027
+const countdownTarget = '2027-06-12T11:00:00+01:00';
 ---
 
-<SectionShell id="festival" title={festival.name} tone="navy">
-  <p class="lead">{festival.tagline}</p>
-  <div id="tickets"></div>
-  <div id="volunteer"></div>
-  <div id="stalls"></div>
-</SectionShell>
+<section id="festival" class="festival" aria-labelledby="festival-title" data-festival>
+  <!-- Sprite: bulb + highlight icons, drawn once -->
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="bulb" viewBox="-12 -2 24 34" overflow="visible">
+      <circle cx="0" cy="16" r="13" fill="currentColor" fill-opacity="0.22"></circle>
+      <rect x="-3" y="0" width="6" height="6" rx="1" fill="#5b6386"></rect>
+      <path d="M-3 6 C-9 10 -8 20 0 24 C8 20 9 10 3 6 Z" fill="currentColor"></path>
+    </symbol>
+
+    <symbol id="icon-bowl" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M31 4 L19 21 M38 7 L23 22"></path>
+      <path d="M12 23 q12 -9 24 0" fill="var(--icon-accent, #b4182d)" stroke="none"></path>
+      <path d="M6 24 H42 A18 15 0 0 1 6 24 Z"></path>
+      <path d="M17 44 H31"></path>
+    </symbol>
+    <symbol id="icon-stage" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="18" y="5" width="12" height="20" rx="6" fill="var(--icon-accent, #b4182d)" stroke="currentColor"></rect>
+      <path d="M12 19 v2 a12 12 0 0 0 24 0 v-2"></path>
+      <path d="M24 33 V42 M15 43 H33"></path>
+    </symbol>
+    <symbol id="icon-kite" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <g transform="translate(24 22) scale(0.9) translate(-32 -28)">
+        <path d="M32 17 C24 17 15 19 11 25 C18 25 26 27 32 31 C38 27 46 25 53 25 C49 19 40 17 32 17 Z"></path>
+        <path d="M32 9 L35 14 L32 17 L29 14 Z" fill="var(--icon-accent, #b4182d)"></path>
+        <path d="M32 31 V39"></path>
+        <path d="M19 38 C22 47.5 42 47.5 45 38 C40 42.5 24 42.5 19 38 Z" fill="var(--icon-accent, #b4182d)"></path>
+      </g>
+      <path d="M26 41 c3 3 8 4 14 3"></path>
+    </symbol>
+    <symbol id="icon-talk" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M8 8 H40 a4 4 0 0 1 4 4 V30 a4 4 0 0 1 -4 4 H21 l-9 8 v-8 H8 a4 4 0 0 1 -4 -4 V12 a4 4 0 0 1 4 -4 Z"></path>
+      <path d="M12 17 H34 M12 24 H27"></path>
+      <circle cx="35" cy="24" r="2" fill="var(--icon-accent, #b4182d)" stroke="none"></circle>
+    </symbol>
+    <symbol id="icon-lantern" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M36 5 a12 12 0 1 0 8 21 a10 10 0 1 1 -8 -21 Z"></path>
+      <path d="M17 3 V10"></path>
+      <path d="M12 12 H22 M12 36 H22"></path>
+      <ellipse cx="17" cy="24" rx="8" ry="11" fill="var(--icon-accent, #b4182d)"></ellipse>
+      <path d="M17 36 V43"></path>
+    </symbol>
+  </svg>
+
+  <!-- String lights along the top edge -->
+  <svg
+    class="lights"
+    viewBox={`0 0 ${WIDTH} 76`}
+    preserveAspectRatio="xMidYMin slice"
+    aria-hidden="true"
+    focusable="false"
+    data-lights
+  >
+    <path d={wirePath} fill="none" stroke="#3a4270" stroke-width="2"></path>
+    {
+      bulbs.map((b) => (
+        <use
+          href="#bulb"
+          x={b.x - 12}
+          y={b.y - 2}
+          width="24"
+          height="34"
+          class="bulb"
+          style={`--i: ${b.i}; --on: ${b.colour}`}
+        />
+      ))
+    }
+  </svg>
+
+  <div class="container festival__inner">
+    <!-- 1. Header -->
+    <header class="fest-head">
+      <div class="fest-head__title">
+        <p class="fest-edition">{fest.edition}</p>
+        <h2 id="festival-title" class="fest-name">{fest.name}</h2>
+        <p class="fest-tagline">{fest.tagline}</p>
+      </div>
+
+      <div class="fest-head__facts">
+        <dl class="fest-facts">
+          <div>
+            <dt>Dates</dt>
+            <dd class="fest-facts__dates">{fest.dates.display}</dd>
+          </div>
+          <div>
+            <dt>Hours</dt>
+            <dd>{fest.hours}</dd>
+          </div>
+          <div>
+            <dt>Venue</dt>
+            <dd>{fest.venue}</dd>
+          </div>
+        </dl>
+
+        <!-- 2. Countdown: revealed by JS only, hidden again once the festival starts -->
+        <div class="countdown" data-countdown data-target={countdownTarget} aria-live="off" hidden>
+          <p class="countdown__label">Gates open in</p>
+          <p class="countdown__units">
+            <span class="countdown__unit"><span class="countdown__num" data-cd="days">0</span> days</span>
+            <span class="countdown__unit"><span class="countdown__num" data-cd="hours">0</span> hours</span>
+            <span class="countdown__unit"><span class="countdown__num" data-cd="minutes">0</span> minutes</span>
+          </p>
+        </div>
+      </div>
+
+      <p class="fest-desc">{fest.description}</p>
+
+      <!-- 8. CTAs -->
+      <div class="fest-ctas">
+        <a class="btn btn--primary" href={ctaTickets.href}>{ctaTickets.label}</a>
+        <a class="btn btn--night" href={ctaVolunteer.href}>{ctaVolunteer.label}</a>
+        <a class="btn btn--night" href={ctaStalls.href}>{ctaStalls.label}</a>
+      </div>
+    </header>
+
+    <!-- 3. Last year -->
+    <section class="fest-block" aria-labelledby="last-year-title">
+      <h3 id="last-year-title" class="fest-subtitle">Last year</h3>
+      <ul class="signs" role="list">
+        {
+          fest.last_year.map((stat) => (
+            <li class="sign" id={stat.label === 'volunteers' ? 'volunteer' : undefined}>
+              <span class="sign__value">{stat.value}</span>
+              <span class="sign__label">{stat.label}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <!-- 4 + 5. Map and key -->
+    <section class="fest-block fest-map" aria-labelledby="map-title">
+      <h3 id="map-title" class="fest-subtitle">Site map</h3>
+      <div class="fest-map__grid">
+        <figure class="map-card">
+          <svg class="map" viewBox="0 0 640 420" role="img" aria-labelledby="map-svg-title map-svg-desc">
+            <title id="map-svg-title">Illustrated map of Riverside Fields</title>
+            <desc id="map-svg-desc">
+              A drawn, not-to-scale map of the festival field with a river along the bottom edge, winding paths and
+              trees. Numbered zones: 1 Jalan Makan along the path by the entrance on the left, 2 the Pentas Utama main
+              stage at the top right, 3 Kampung Kids by the river on the left, 4 the Rantau Talks tent in the middle,
+              5 the Pasar Malam night market under string lights on the right.
+            </desc>
+
+            <rect width="640" height="420" rx="10" fill="#dfe9dc"></rect>
+
+            <!-- river -->
+            <path d="M0 352 C110 328 220 380 340 352 S540 322 640 350 V420 H0 Z" fill="#b8cbe6"></path>
+            <path d="M40 384 q12 -6 24 0 t24 0 M250 396 q12 -6 24 0 t24 0 M470 380 q12 -6 24 0 t24 0" fill="none" stroke="#0b1033" stroke-opacity="0.45" stroke-width="2" stroke-linecap="round"></path>
+
+            <!-- paths -->
+            <path d="M0 190 C90 180 150 150 230 170 S360 230 430 200 S560 150 640 170" fill="none" stroke="#f7f0dc" stroke-width="18" stroke-linecap="round"></path>
+            <path d="M330 196 C320 120 380 90 470 70" fill="none" stroke="#f7f0dc" stroke-width="12" stroke-linecap="round"></path>
+            <path d="M330 220 C300 260 250 280 160 280" fill="none" stroke="#f7f0dc" stroke-width="12" stroke-linecap="round"></path>
+            <path d="M440 205 C470 230 500 240 540 250" fill="none" stroke="#f7f0dc" stroke-width="12" stroke-linecap="round"></path>
+            <path d="M0 190 C90 180 150 150 230 170 S360 230 430 200 S560 150 640 170" fill="none" stroke="#c9b98a" stroke-width="1.5" stroke-dasharray="6 7"></path>
+
+            <!-- trees -->
+            <g fill="#2e6b4f">
+              <circle cx="30" cy="40" r="16"></circle><circle cx="58" cy="30" r="12"></circle>
+              <circle cx="190" cy="44" r="14"></circle><circle cx="214" cy="60" r="10"></circle>
+              <circle cx="610" cy="60" r="15"></circle><circle cx="600" cy="300" r="13"></circle>
+              <circle cx="30" cy="300" r="12"></circle><circle cx="400" cy="300" r="11"></circle>
+              <circle cx="230" cy="250" r="10"></circle>
+            </g>
+            <g fill="#3f8a66">
+              <circle cx="36" cy="36" r="8"></circle><circle cx="194" cy="40" r="7"></circle>
+              <circle cx="614" cy="56" r="7"></circle><circle cx="604" cy="296" r="6"></circle>
+            </g>
+
+            <!-- 1 Jalan Makan: row of stalls along the path -->
+            <g>
+              {[0, 1, 2, 3, 4, 5].map((k) => (
+                <g transform={`translate(${70 + k * 30} ${132 - k * 2})`}>
+                  <rect x="-11" y="0" width="22" height="16" fill="#fff" stroke="#1c2340" stroke-width="1.5" />
+                  <path d="M-14 0 L0 -12 L14 0 Z" fill={k % 2 ? '#f5c400' : '#b4182d'} stroke="#1c2340" stroke-width="1.5" />
+                </g>
+              ))}
+            </g>
+
+            <!-- 2 Pentas Utama: stage with arched roof and audience -->
+            <g>
+              <path d="M490 120 V86 A50 40 0 0 1 590 86 V120 Z" fill="#0b1033"></path>
+              <rect x="482" y="118" width="116" height="10" fill="#1c2340"></rect>
+              <path d="M505 100 h70" stroke="#f5c400" stroke-width="3" stroke-dasharray="4 6" stroke-linecap="round"></path>
+              {[0, 1, 2, 3, 4, 5, 6].map((k) => (
+                <circle cx={500 + k * 15} cy={146 + (k % 2) * 6} r="4" fill="#1c2340" />
+              ))}
+            </g>
+
+            <!-- 3 Kampung Kids: kites over the grass -->
+            <g color="#0b1033" style="--icon-accent: #b4182d">
+              <use href="#icon-kite" x="130" y="280" width="40" height="40"></use>
+              <use href="#icon-kite" x="182" y="292" width="30" height="30"></use>
+              <path d="M140 316 q-8 8 -2 18 M190 318 q-5 6 0 12" fill="none" stroke="#1c2340" stroke-width="1.2"></path>
+            </g>
+
+            <!-- 4 Rantau Talks: round tent -->
+            <g>
+              <ellipse cx="380" cy="250" rx="40" ry="14" fill="#1c2340" fill-opacity="0.15"></ellipse>
+              <path d="M342 248 L380 206 L418 248 Z" fill="#fff" stroke="#1c2340" stroke-width="2"></path>
+              <path d="M380 206 V198 l8 3 l-8 3" fill="#b4182d" stroke="#1c2340" stroke-width="1.5"></path>
+              <path d="M372 248 L380 230 L388 248" fill="#1c2340"></path>
+            </g>
+
+            <!-- 5 Pasar Malam: stalls under string lights -->
+            <g>
+              <path d="M488 262 Q530 280 572 262 Q600 274 628 262" fill="none" stroke="#1c2340" stroke-width="1.2"></path>
+              {[504, 520, 536, 552, 584, 600, 616].map((x, k) => (
+                <circle cx={x} cy={k < 4 ? 270 + (k === 1 || k === 2 ? 3 : 0) : 268} r="3.5" fill="#f5c400" stroke="#1c2340" stroke-width="1" />
+              ))}
+              {[0, 1, 2, 3].map((k) => (
+                <g transform={`translate(${510 + k * 32} 290)`}>
+                  <rect x="-12" y="0" width="24" height="14" fill="#fff" stroke="#1c2340" stroke-width="1.5" />
+                  <path d="M-14 0 h28 l-3 -8 h-22 Z" fill={k % 2 ? '#0b1033' : '#b4182d'} stroke="#1c2340" stroke-width="1.2" />
+                </g>
+              ))}
+            </g>
+
+            <!-- entrance -->
+            <path d="M4 172 v36" stroke="#1c2340" stroke-width="4" stroke-linecap="round"></path>
+
+            <!-- numbered labels (real text) -->
+            {
+              fest.highlights.map((h, i) => (
+                <g class="map-pin" transform={`translate(${mapSpots[i].x} ${mapSpots[i].y})`}>
+                  <circle r="15" fill="#0b1033" />
+                  <text class="map-pin__no" text-anchor="middle" y="6">
+                    {i + 1}
+                  </text>
+                  <text
+                    class="map-pin__label"
+                    x={mapSpots[i].side === 'left' ? -22 : 22}
+                    y="5"
+                    text-anchor={mapSpots[i].side === 'left' ? 'end' : 'start'}
+                  >
+                    {h.title}
+                  </text>
+                </g>
+              ))
+            }
+
+            <!-- compass -->
+            <g transform="translate(30 122)" fill="#1c2340">
+              <path d="M0 -16 L5 0 L0 -4 L-5 0 Z"></path>
+              <text y="16" text-anchor="middle" class="map-compass">N</text>
+            </g>
+          </svg>
+          <figcaption class="map-card__caption">{fest.venue}</figcaption>
+        </figure>
+
+        <ol class="key" role="list">
+          {
+            fest.highlights.map((h, i) => (
+              <li
+                class:list={['key__item', { 'key__item--night': i === 4 }]}
+                id={i === 0 ? 'stalls' : undefined}
+              >
+                <span class="key__no" aria-hidden="true">
+                  {i + 1}
+                </span>
+                <svg class="key__icon" aria-hidden="true" focusable="false">
+                  <use href={`#${iconIds[i]}`} />
+                </svg>
+                <div class="key__text">
+                  <h4 class="key__title">{h.title}</h4>
+                  <p class="key__body">{h.body}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </section>
+
+    <div class="fest-pair">
+      <!-- 6. Programme -->
+      <section class="timetable" aria-labelledby="programme-title" data-tabs>
+        <div class="timetable__head">
+          <h3 id="programme-title" class="timetable__title">Programme</h3>
+          <p class="timetable__note">All times UK time</p>
+        </div>
+
+        <div class="tabs__list" role="tablist" aria-labelledby="programme-title">
+          {
+            fest.programme.map((day, d) => (
+              <button
+                type="button"
+                role="tab"
+                class="tabs__tab"
+                id={`day-tab-${d}`}
+                aria-controls={`day-panel-${d}`}
+                aria-selected={d === 0 ? 'true' : 'false'}
+                tabindex={d === 0 ? 0 : -1}
+                data-tab
+              >
+                {day.day}
+              </button>
+            ))
+          }
+        </div>
+
+        {
+          fest.programme.map((day, d) => (
+            <div class="tabs__panel" id={`day-panel-${d}`} data-panel>
+              <h4 class="tabs__panel-title">{day.day}</h4>
+              <ol class="slots" role="list">
+                {day.items.map((item) => (
+                  <li
+                    class:list={[
+                      'slot',
+                      { 'slot--special': specialRows.has(`${d}-${item.time}`) },
+                    ]}
+                  >
+                    <time class="slot__time" datetime={`${isoDay(d)}T${item.time}`}>
+                      {item.time}
+                    </time>
+                    <span class="slot__title">{item.title}</span>
+                    {specialRows.has(`${d}-${item.time}`) && (
+                      <svg class="slot__mark" aria-hidden="true" focusable="false">
+                        <use href={item.time === '18:00' ? '#icon-lantern' : '#icon-stage'} />
+                      </svg>
+                    )}
+                  </li>
+                ))}
+              </ol>
+            </div>
+          ))
+        }
+      </section>
+
+      <!-- 7. Tickets -->
+      <section id="tickets" class="tickets" aria-labelledby="tickets-title">
+        <h3 id="tickets-title" class="fest-subtitle">Tickets</h3>
+        <ul class="ticket-list" role="list">
+          {
+            fest.tickets.map((t) => {
+              const free = !/\d/.test(t.price);
+              return (
+                <li class:list={['ticket', { 'ticket--free': free }]}>
+                  <span class="ticket__main">
+                    <span class="ticket__event" aria-hidden="true">
+                      {fest.name}
+                    </span>
+                    <span class="ticket__type">{t.type}</span>
+                  </span>
+                  <span class="ticket__stub">
+                    <span class:list={['ticket__price', { 'ticket__price--stamp': free }]}>{t.price}</span>
+                  </span>
+                </li>
+              );
+            })
+          }
+        </ul>
+      </section>
+    </div>
+  </div>
+</section>
+
+<style>
+  .festival {
+    --focus: var(--yellow);
+    position: relative;
+    background: var(--navy);
+    color: var(--paper);
+    padding-bottom: var(--space-2xl);
+    overflow: hidden;
+  }
+
+  .sprite {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+  }
+
+  /* ---------- String lights ---------- */
+  .lights {
+    display: block;
+    width: 100%;
+    height: 76px;
+  }
+  .bulb {
+    color: var(--on);
+    transition: color 260ms ease-out;
+    transition-delay: calc(var(--i) * 60ms);
+  }
+  /* Off until the section is seen, but only with JS and motion allowed */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .lights:not(.is-on) .bulb {
+      color: #262d5c;
+    }
+  }
+
+  .festival__inner {
+    display: grid;
+    gap: var(--space-2xl);
+    padding-top: var(--space-l);
+  }
+
+  /* ---------- Header ---------- */
+  .fest-head {
+    display: grid;
+    gap: var(--space-l);
+  }
+  .fest-edition {
+    display: inline-block;
+    padding: 0.2rem 0.6rem;
+    border: 1.5px solid var(--yellow);
+    border-radius: 2px;
+    color: var(--yellow);
+    font-weight: var(--fw-bold);
+    font-size: var(--step--1);
+  }
+  .fest-name {
+    margin-top: var(--space-s);
+    font-size: var(--step-5);
+    color: var(--yellow);
+  }
+  .fest-tagline {
+    margin-top: var(--space-xs);
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    line-height: 1.3;
+  }
+
+  .fest-facts {
+    display: grid;
+    gap: var(--space-xs);
+  }
+  .fest-facts > div {
+    display: grid;
+    grid-template-columns: 4.5rem 1fr;
+    gap: var(--space-s);
+    padding-bottom: var(--space-xs);
+    border-bottom: 1px dashed rgb(238 242 248 / 0.25);
+  }
+  .fest-facts dt {
+    color: #b8c2d9;
+    font-size: var(--step--1);
+    font-weight: var(--fw-bold);
+    padding-top: 0.2rem;
+  }
+  .fest-facts dd {
+    margin: 0;
+    font-weight: var(--fw-bold);
+  }
+  .fest-facts__dates {
+    font-family: var(--font-display);
+    font-weight: 400 !important;
+    font-size: var(--step-1);
+    color: var(--yellow);
+  }
+
+  .countdown {
+    margin-top: var(--space-m);
+  }
+  .countdown[hidden] { display: none; }
+  .countdown__label {
+    color: #b8c2d9;
+    font-size: var(--step--1);
+    font-weight: var(--fw-bold);
+  }
+  .countdown__units {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    margin-top: var(--space-2xs);
+  }
+  .countdown__unit {
+    display: grid;
+    justify-items: center;
+    min-width: 5rem;
+    padding: var(--space-2xs) var(--space-xs);
+    background: var(--paper);
+    color: var(--ink);
+    border-radius: var(--radius-s);
+    font-size: var(--step--1);
+    font-weight: var(--fw-bold);
+  }
+  .countdown__num {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: var(--step-3);
+    line-height: 1.1;
+    color: var(--navy);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .fest-desc {
+    max-width: 60ch;
+    font-size: var(--step-1);
+    line-height: 1.55;
+  }
+
+  .fest-ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+  }
+  .btn--night {
+    background: transparent;
+    border-color: var(--paper);
+    color: var(--paper);
+    box-shadow: 0 3px 0 var(--yellow);
+  }
+  .btn--night:hover {
+    background: rgb(238 242 248 / 0.1);
+  }
+  .btn--night:active { box-shadow: 0 1px 0 var(--yellow); }
+
+  @media (min-width: 64em) {
+    .fest-head {
+      grid-template-columns: 1.15fr 1fr;
+      column-gap: var(--space-2xl);
+      align-items: start;
+    }
+    .fest-head__title { grid-column: 1; grid-row: 1; }
+    .fest-desc { grid-column: 1; grid-row: 2; }
+    .fest-ctas { grid-column: 1; grid-row: 3; }
+    .fest-head__facts { grid-column: 2; grid-row: 1 / span 3; padding-top: var(--space-l); }
+  }
+
+  /* ---------- Shared sub-headings ---------- */
+  .fest-subtitle {
+    font-size: var(--step-3);
+    color: var(--yellow);
+    margin-bottom: var(--space-m);
+  }
+
+  /* ---------- Last year: hand-painted sign numbers ---------- */
+  .signs {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-l) var(--space-m);
+    padding: 0;
+    list-style: none;
+  }
+  .sign {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2xs);
+    padding-top: var(--space-s);
+    border-top: 3px solid var(--yellow);
+  }
+  .sign__value {
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 1.6rem + 4.5vw, 5rem);
+    line-height: 1;
+    color: var(--yellow);
+    /* sign-painter's drop shade */
+    text-shadow: 3px 3px 0 var(--red);
+  }
+  .sign__label {
+    font-weight: var(--fw-bold);
+  }
+  @media (min-width: 48em) {
+    .signs { grid-template-columns: repeat(4, 1fr); }
+  }
+
+  /* ---------- Map + key ---------- */
+  .fest-map__grid {
+    display: grid;
+    gap: var(--space-l);
+  }
+  .map-card {
+    margin: 0;
+    padding: var(--space-xs);
+    background: var(--paper);
+    border-radius: var(--radius-m);
+    box-shadow: 0 0 0 6px rgb(238 242 248 / 0.08);
+  }
+  .map {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-s);
+  }
+  .map-pin__no {
+    font-family: var(--font-display);
+    font-size: 17px;
+    fill: var(--yellow);
+  }
+  .map-pin__label {
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 15px;
+    fill: var(--ink);
+    paint-order: stroke;
+    stroke: #fff;
+    stroke-width: 4px;
+    stroke-linejoin: round;
+  }
+  .map-compass {
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 13px;
+  }
+  .map-card__caption {
+    padding: var(--space-xs) var(--space-2xs) var(--space-3xs);
+    color: var(--ink-muted);
+    font-size: var(--step--1);
+    font-weight: var(--fw-bold);
+  }
+  /* small screens: labels would be unreadably small, the key below carries them */
+  @media (max-width: 39.99em) {
+    .map-pin__label { display: none; }
+    .map-pin circle { r: 20px; }
+    .map-pin__no { font-size: 22px; }
+  }
+
+  .key {
+    display: grid;
+    gap: var(--space-m);
+    padding: 0;
+    list-style: none;
+  }
+  .key__item {
+    display: grid;
+    grid-template-columns: 2rem 2.75rem 1fr;
+    gap: var(--space-xs);
+    align-items: start;
+    --icon-accent: var(--yellow);
+  }
+  .key__no {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: var(--yellow);
+    color: var(--navy);
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+  }
+  .key__icon {
+    width: 2.75rem;
+    height: 2.75rem;
+    color: var(--paper);
+  }
+  .key__title {
+    font-size: var(--step-1);
+    color: var(--yellow);
+  }
+  .key__body {
+    margin-top: var(--space-3xs);
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+  .key__item--night {
+    padding: var(--space-s) var(--space-xs);
+    border: 1px dashed rgb(245 196 0 / 0.6);
+    border-radius: var(--radius-m);
+  }
+
+  @media (min-width: 64em) {
+    .fest-map__grid {
+      grid-template-columns: 1.45fr 1fr;
+      gap: var(--space-xl);
+      align-items: center;
+    }
+  }
+
+  /* ---------- Programme timetable (paper card) ---------- */
+  .fest-pair {
+    display: grid;
+    gap: var(--space-2xl);
+  }
+  @media (min-width: 64em) {
+    .fest-pair {
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-xl);
+      align-items: start;
+    }
+  }
+
+  .timetable {
+    --focus: var(--navy);
+    padding: clamp(1rem, 3vw, 1.5rem);
+    background: var(--paper);
+    color: var(--ink);
+    border-radius: var(--radius-m);
+  }
+  .timetable__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2xs) var(--space-s);
+    padding-bottom: var(--space-s);
+    border-bottom: 2px solid var(--ink);
+  }
+  .timetable__title {
+    font-size: var(--step-3);
+    color: var(--ink);
+  }
+  .timetable__note {
+    font-size: var(--step--1);
+    font-weight: var(--fw-bold);
+    color: var(--ink-muted);
+  }
+
+  .tabs__list {
+    display: none;
+    gap: var(--space-2xs);
+    margin-top: var(--space-s);
+  }
+  :global(.js) .tabs__list { display: flex; }
+  .tabs__tab {
+    flex: 1;
+    min-height: 2.75rem;
+    padding: var(--space-2xs) var(--space-s);
+    background: var(--card);
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-s);
+    font-weight: var(--fw-bold);
+    cursor: pointer;
+  }
+  .tabs__tab[aria-selected='true'] {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: var(--yellow);
+  }
+
+  .tabs__panel + .tabs__panel { margin-top: var(--space-l); }
+  .tabs__panel-title {
+    margin-top: var(--space-s);
+    font-size: var(--step-1);
+  }
+  :global(.js) .tabs__panel + .tabs__panel { margin-top: 0; }
+  :global(.js) .tabs__panel-title { display: none; }
+  .tabs__panel[hidden] { display: none; }
+
+  .slots {
+    margin-top: var(--space-2xs);
+    padding: 0;
+    list-style: none;
+  }
+  .slot {
+    display: grid;
+    grid-template-columns: 3.6rem 1fr auto;
+    gap: var(--space-xs);
+    align-items: baseline;
+    padding: var(--space-xs) var(--space-2xs);
+    border-bottom: 1px dashed var(--line);
+  }
+  .slot__time {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    color: var(--red);
+    font-variant-numeric: tabular-nums;
+  }
+  .slot__title {
+    line-height: 1.4;
+  }
+  .slot--special {
+    --icon-accent: var(--red);
+    margin-block: var(--space-3xs);
+    background: var(--yellow);
+    border-bottom-color: transparent;
+    border-radius: var(--radius-s);
+    font-weight: var(--fw-bold);
+  }
+  .slot--special .slot__time { color: var(--navy); }
+  .slot__mark {
+    width: 1.75rem;
+    height: 1.75rem;
+    align-self: center;
+    color: var(--navy);
+  }
+
+  /* ---------- Tickets: tear-off stubs ---------- */
+  .tickets {
+    scroll-margin-top: calc(var(--header-h) + var(--space-s));
+  }
+  .ticket-list {
+    display: grid;
+    gap: var(--space-s);
+    padding: 0;
+    list-style: none;
+  }
+  .ticket {
+    --stub: 7.5rem;
+    --notch: 9px;
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr var(--stub);
+    min-height: 6rem;
+    background: var(--paper);
+    color: var(--ink);
+    border-radius: var(--radius-s);
+    /* round notches where the stub tears off */
+    -webkit-mask:
+      radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 0, #0000 98%, #000) top / 100% 51% no-repeat,
+      radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+    mask:
+      radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 0, #0000 98%, #000) top / 100% 51% no-repeat,
+      radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+  }
+  .ticket__main {
+    display: grid;
+    align-content: start;
+    gap: var(--space-3xs);
+    padding: calc(var(--space-s) + 0.5rem) var(--space-m) var(--space-s);
+    /* airmail stripe along the top of every ticket */
+    background: var(--stripe) top / 100% 0.5rem no-repeat;
+    --stripe-unit: 0.5rem;
+  }
+  .ticket__event {
+    font-size: var(--step--1);
+    font-weight: var(--fw-bold);
+    color: var(--ink-muted);
+  }
+  .ticket__type {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    line-height: 1.25;
+  }
+  .ticket__stub {
+    display: grid;
+    place-items: center;
+    padding: var(--space-xs);
+    background: var(--yellow);
+    /* perforated tear line */
+    border-left: 2px dashed var(--navy);
+  }
+  .ticket__price {
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    line-height: 1;
+    color: var(--navy);
+  }
+  .ticket--free .ticket__stub {
+    background: var(--card);
+  }
+  /* "Free" as a rubber stamp, not a price */
+  .ticket__price--stamp {
+    padding: 0.35rem 0.6rem;
+    border: 3px double var(--red);
+    border-radius: var(--radius-s);
+    color: var(--red);
+    font-size: var(--step-2);
+    transform: rotate(-8deg);
+  }
+</style>
+
+<script>
+  // One module for the festival section: string lights, countdown, programme tabs.
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---------- String lights ----------
+  const lights = document.querySelector<SVGSVGElement>('[data-lights]');
+  if (lights) {
+    if (reduceMotion || !('IntersectionObserver' in window)) {
+      lights.classList.add('is-on');
+    } else {
+      const io = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            lights.classList.add('is-on');
+            io.disconnect();
+          }
+        },
+        { threshold: 0.3 },
+      );
+      io.observe(lights);
+    }
+  }
+
+  // ---------- Countdown (updates once a minute) ----------
+  const countdown = document.querySelector<HTMLElement>('[data-countdown]');
+  if (countdown) {
+    const target = Date.parse(countdown.dataset.target ?? '');
+    const field = (name: string) => countdown.querySelector<HTMLElement>(`[data-cd="${name}"]`);
+    const days = field('days');
+    const hours = field('hours');
+    const minutes = field('minutes');
+
+    const render = () => {
+      const ms = target - Date.now();
+      if (!Number.isFinite(ms) || ms <= 0) {
+        countdown.hidden = true;
+        return false;
+      }
+      const totalMinutes = Math.floor(ms / 60000);
+      if (days) days.textContent = String(Math.floor(totalMinutes / 1440));
+      if (hours) hours.textContent = String(Math.floor((totalMinutes % 1440) / 60));
+      if (minutes) minutes.textContent = String(totalMinutes % 60);
+      countdown.hidden = false;
+      return true;
+    };
+
+    if (render()) {
+      // align to the next minute boundary, then tick every 60s
+      window.setTimeout(() => {
+        if (!render()) return;
+        const id = window.setInterval(() => {
+          if (!render()) window.clearInterval(id);
+        }, 60000);
+      }, 60000 - (Date.now() % 60000));
+    }
+  }
+
+  // ---------- Programme tabs (ARIA tabs, automatic activation) ----------
+  const tabsRoot = document.querySelector<HTMLElement>('[data-tabs]');
+  if (tabsRoot) {
+    const tabs = Array.from(tabsRoot.querySelectorAll<HTMLButtonElement>('[data-tab]'));
+    const panels = Array.from(tabsRoot.querySelectorAll<HTMLElement>('[data-panel]'));
+
+    panels.forEach((panel, i) => {
+      panel.setAttribute('role', 'tabpanel');
+      panel.setAttribute('aria-labelledby', tabs[i]?.id ?? '');
+      panel.tabIndex = 0;
+    });
+
+    const select = (index: number, focus = true) => {
+      tabs.forEach((tab, i) => {
+        const on = i === index;
+        tab.setAttribute('aria-selected', String(on));
+        tab.tabIndex = on ? 0 : -1;
+        panels[i].hidden = !on;
+      });
+      if (focus) tabs[index].focus();
+    };
+
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => select(i));
+      tab.addEventListener('keydown', (event) => {
+        const last = tabs.length - 1;
+        let next: number | null = null;
+        if (event.key === 'ArrowRight') next = i === last ? 0 : i + 1;
+        else if (event.key === 'ArrowLeft') next = i === 0 ? last : i - 1;
+        else if (event.key === 'Home') next = 0;
+        else if (event.key === 'End') next = last;
+        if (next === null) return;
+        event.preventDefault();
+        select(next);
+      });
+    });
+
+    select(0, false);
+  }
+</script>
