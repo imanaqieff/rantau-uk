@@ -27,7 +27,8 @@
   --fw-bold: 600;
 
   /* Major-third scale (1.25), fluid above step 0 */
-  --step--1: 0.8125rem;
+  --step--1: 0.875rem;
+  --step-meta: 1rem;       /* sentence-like meta lines: never below 16px */
   --step-0: 1.0625rem;
   --step-1: clamp(1.2rem, 1.12rem + 0.4vw, 1.375rem);
   --step-2: clamp(1.44rem, 1.28rem + 0.8vw, 1.75rem);
@@ -62,6 +63,8 @@
   /* Tilt: decorative frames only, never body text. 0 on small screens. */
   --tilt-a: 0deg;
   --tilt-b: 0deg;
+  /* ink marks (postmarks, rubber stamps, seals): multiply their angle by this; 0 on small screens */
+  --tilt-on: 0;
 
   /* Airmail stripe */
   --stripe-unit: 0.75rem;
@@ -86,6 +89,7 @@
   :root {
     --tilt-a: -1.25deg;
     --tilt-b: 2deg;
+    --tilt-on: 1;
   }
 }
 

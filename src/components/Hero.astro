@@ -150,14 +150,14 @@ const waveRows = [10, 24, 38, 52];
 
   .postmark {
     position: absolute;
-    top: -0.75rem;
+    top: 0.5rem; /* on the paper, so the ring text stays readable */
     right: 4rem;
     width: 4.75rem;
     height: auto;
     stroke: var(--ink);
     fill: var(--ink);
     opacity: 0.85;
-    transform: rotate(-9deg);
+    transform: rotate(calc(-9deg * var(--tilt-on)));
   }
   .postmark__city {
     font-family: var(--font-body);
@@ -187,9 +187,9 @@ const waveRows = [10, 24, 38, 52];
       animation: stamp-on 360ms cubic-bezier(0.2, 0.9, 0.3, 1.2) 200ms both;
     }
     @keyframes stamp-on {
-      0% { opacity: 0; transform: rotate(-9deg) scale(1.4); }
-      60% { opacity: 0.85; transform: rotate(-9deg) scale(0.94); }
-      100% { opacity: 0.85; transform: rotate(-9deg) scale(1); }
+      0% { opacity: 0; transform: rotate(calc(-9deg * var(--tilt-on))) scale(1.4); }
+      60% { opacity: 0.85; transform: rotate(calc(-9deg * var(--tilt-on))) scale(0.94); }
+      100% { opacity: 0.85; transform: rotate(calc(-9deg * var(--tilt-on))) scale(1); }
     }
   }
 
@@ -241,7 +241,7 @@ const waveRows = [10, 24, 38, 52];
     .envelope { min-height: 30rem; }
 
     .stamp { top: 1.75rem; right: 1.75rem; width: 5.5rem; }
-    .postmark { top: -1.25rem; right: 5.75rem; width: 6.5rem; }
+    .postmark { top: 0.5rem; right: 5.75rem; width: 6.5rem; }
 
     .envelope__address {
       margin-top: 7.5rem;
@@ -258,7 +258,7 @@ const waveRows = [10, 24, 38, 52];
   @media (min-width: 48em) {
     .waves {
       display: block;
-      top: 0.75rem;
+      top: 2.125rem;
       right: 11.5rem;
       width: 10rem;
       height: 3.25rem;
@@ -267,8 +267,8 @@ const waveRows = [10, 24, 38, 52];
 
   @media (min-width: 64em) {
     .stamp { top: 2.25rem; right: 2.25rem; width: 7rem; }
-    .postmark { top: -1.5rem; right: 7.25rem; width: 8rem; }
-    .waves { top: 1rem; right: 14.5rem; width: 13rem; height: 4rem; }
+    .postmark { top: 0.75rem; right: 7.25rem; width: 8rem; }
+    .waves { top: 2.75rem; right: 14.5rem; width: 13rem; height: 4rem; }
     .envelope__address { margin-top: 8rem; }
   }
 </style>

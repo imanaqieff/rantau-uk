@@ -440,7 +440,7 @@ const nameProps = {
     width: 4.25rem;
     height: auto;
     color: var(--navy);
-    transform: rotate(-8deg);
+    transform: rotate(calc(-8deg * var(--tilt-on)));
     opacity: 0.88;
   }
   .fd-title {
@@ -782,7 +782,7 @@ const nameProps = {
   .fd-postmark--posted {
     width: min(15rem, 85%);
     color: var(--red);
-    transform: rotate(-6deg);
+    transform: rotate(calc(-6deg * var(--tilt-on)));
     opacity: 1;
   }
   @media (prefers-reduced-motion: no-preference) {
@@ -791,8 +791,8 @@ const nameProps = {
     }
   }
   @keyframes fd-stamp {
-    from { opacity: 0; transform: rotate(-6deg) scale(1.08); }
-    to { opacity: 1; transform: rotate(-6deg) scale(1); }
+    from { opacity: 0; transform: rotate(calc(-6deg * var(--tilt-on))) scale(1.08); }
+    to { opacity: 1; transform: rotate(calc(-6deg * var(--tilt-on))) scale(1); }
   }
   .fd-sent__title {
     font-size: var(--step-4);
@@ -826,8 +826,8 @@ const nameProps = {
     --focus: var(--navy);
   }
 
-  /* ---------- Small screens: full-width sheet, sticky actions ---------- */
-  @media (max-width: 39.99em) {
+  /* ---------- Small or short screens (incl. landscape phones): full sheet, sticky actions ---------- */
+  @media (max-width: 39.99em), (max-height: 32em) {
     .fd-dialog {
       width: 100%;
       max-height: 100dvh;
@@ -838,7 +838,11 @@ const nameProps = {
       --stripe-unit: 0.5rem;
       border-radius: 0;
     }
-    .fd-sheet { padding: var(--space-m) var(--space-s) 0; }
+    .fd-sheet {
+      padding: var(--space-m) var(--space-s) 0;
+      /* a focused field scrolls clear of the sticky buttons and the close button */
+      scroll-padding-block: 3.5rem 6rem;
+    }
     .fd-head { margin-bottom: var(--space-s); }
     .fd-head .fd-postmark { width: 3.5rem; }
     .fd-dialog .fd-actions {
@@ -851,7 +855,7 @@ const nameProps = {
       border-top: 1px solid var(--line);
       box-shadow: 0 -10px 18px -14px rgb(28 35 64 / 0.45);
     }
-    .fd-dialog .fd-actions .btn { flex: 1; }
+    .fd-dialog .fd-actions .btn { flex: 1; max-width: 22rem; }
     .fd-sent { padding-bottom: var(--space-l); }
   }
 </style>

@@ -161,6 +161,18 @@ if (dialog && sheet) {
     pressedBackdrop = false;
   });
 
+  // Small screens: the buttons are sticky at the bottom; keep a focused field clear of them.
+  sheet.addEventListener('focusin', (e) => {
+    const el = e.target;
+    if (!(el instanceof HTMLElement) || !el.matches('input, select, textarea')) return;
+    const bar = sheet.querySelector<HTMLElement>('.fd-actions');
+    if (!bar || getComputedStyle(bar).position !== 'sticky') return;
+    requestAnimationFrame(() => {
+      const over = el.getBoundingClientRect().bottom + 12 - bar.getBoundingClientRect().top;
+      if (over > 0) sheet.scrollBy({ top: over });
+    });
+  });
+
   // Keep Tab inside the sheet (the browser would otherwise let it reach its own toolbar).
   dialog.addEventListener('keydown', (e) => {
     if (e.key !== 'Tab') return;
