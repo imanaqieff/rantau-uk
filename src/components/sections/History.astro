@@ -1,10 +1,324 @@
 ---
 import content from '../../data/content.json';
 import SectionShell from '../SectionShell.astro';
+import StampArt from '../StampArt.astro';
 const { history } = content;
-// TODO (history step): 8 postage stamps (year, title, body + SVG) in a 4x2 grid on an airmail route; single column on mobile.
+
+// "Special issue" stamps: the two most recent milestones are larger, on yellow.
+const specialYears = new Set([2023, 2026]);
+
+// Wavy cancellation lines for the postmark
+const wave = (y: number) => `M66 ${y} q8 -5 16 0 t16 0 t16 0 t16 0 t16 0`;
 ---
 
-<SectionShell id="history" title="History" tone="card">
-  <p class="lead">{history.intro}</p>
+<SectionShell id="history" title="Our story" tone="card">
+  <p class="lead history__intro">{history.intro}</p>
+
+  <ol class="timeline" role="list">
+    {
+      history.milestones.map((m) => (
+        <li class:list={['milestone', { 'milestone--special': specialYears.has(m.year) }]} data-stamp>
+          <div class="milestone__zone">
+            <div class="stamp-holder">
+              <div class="stamp-shadow">
+                <div class="stamp">
+                  <div class="stamp__face">
+                    <StampArt year={m.year} />
+                    <span class="stamp__year" aria-hidden="true">
+                      {m.year}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <svg class="cancel" viewBox="0 0 150 70" aria-hidden="true" focusable="false">
+                <circle cx="35" cy="35" r="30" stroke-width="2.5" />
+                <circle cx="35" cy="35" r="21" stroke-width="1.2" />
+                <path d="M22 35 h26" stroke-width="1.5" />
+                <circle cx="27" cy="28" r="1.6" class="cancel__dot" />
+                <circle cx="35" cy="26" r="1.6" class="cancel__dot" />
+                <circle cx="43" cy="28" r="1.6" class="cancel__dot" />
+                {[20, 30, 40, 50].map((y) => (
+                  <path d={wave(y)} stroke-width="1.6" />
+                ))}
+              </svg>
+            </div>
+          </div>
+
+          <h3 class="milestone__title">
+            <span class="sr-only">{m.year}: </span>
+            {m.title}
+          </h3>
+          <p class="milestone__body">{m.body}</p>
+        </li>
+      ))
+    }
+  </ol>
 </SectionShell>
+
+<style>
+  .history__intro {
+    margin-bottom: var(--space-xl);
+  }
+
+  /* ---------- Timeline layout ---------- */
+  .timeline {
+    --route: 2px dashed var(--red);
+    --stamp-w: 9.5rem;
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-xl);
+    padding: 0 0 0 2.25rem;
+    list-style: none;
+  }
+
+  /* Mobile: route line down the left */
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 0.6rem;
+    top: 1rem;
+    bottom: 1rem;
+    border-left: var(--route);
+  }
+
+  .milestone {
+    position: relative;
+  }
+  .milestone--special {
+    --stamp-w: 11.5rem;
+  }
+
+  /* route marker beside each stamp on mobile */
+  .milestone::before {
+    content: '';
+    position: absolute;
+    left: calc(-2.25rem + 0.6rem - 5px);
+    top: calc(var(--stamp-w) * 0.6 - 6px);
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--card);
+    border: 2px solid var(--red);
+  }
+
+  .milestone__zone {
+    position: relative;
+    z-index: 1;
+    margin-bottom: var(--space-s);
+  }
+
+  /* ---------- Stamp ---------- */
+  .stamp-holder {
+    position: relative;
+    width: var(--stamp-w);
+  }
+
+  .stamp-shadow {
+    filter: drop-shadow(0 1px 2px rgb(28 35 64 / 0.35));
+  }
+
+  .stamp {
+    --r: 5px;
+    aspect-ratio: 5 / 6;
+    padding: calc(2 * var(--r));
+    background: #fff;
+    -webkit-mask:
+      radial-gradient(var(--r), #0000 98%, #000) round calc(-1.5 * var(--r)) calc(-1.5 * var(--r)) / calc(3 * var(--r)) calc(3 * var(--r)),
+      linear-gradient(#000 0 0) no-repeat 50% / calc(100% - 3 * var(--r)) calc(100% - 3 * var(--r));
+    mask:
+      radial-gradient(var(--r), #0000 98%, #000) round calc(-1.5 * var(--r)) calc(-1.5 * var(--r)) / calc(3 * var(--r)) calc(3 * var(--r)),
+      linear-gradient(#000 0 0) no-repeat 50% / calc(100% - 3 * var(--r)) calc(100% - 3 * var(--r));
+  }
+
+  .stamp__face {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 0.6rem 0.6rem 0.4rem;
+    background: #dfe7f3;
+    outline: 1px solid var(--navy);
+    outline-offset: -4px;
+  }
+  .milestone--special .stamp__face {
+    background: var(--yellow);
+    outline: 2px solid var(--red);
+    outline-offset: -5px;
+    box-shadow: inset 0 0 0 7px var(--yellow), inset 0 0 0 8px var(--navy);
+  }
+
+  .stamp__year {
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    line-height: 1;
+    color: var(--navy);
+  }
+  .milestone--special .stamp__year {
+    font-size: 2.125rem;
+  }
+
+  /* ---------- Postmark cancellation ---------- */
+  .cancel {
+    position: absolute;
+    z-index: 2;
+    top: -0.9rem;
+    left: calc(100% - 3rem);
+    width: 7.5rem;
+    height: auto;
+    fill: none;
+    stroke: var(--ink);
+    opacity: 0.75;
+    transform: rotate(-10deg);
+    pointer-events: none;
+  }
+  .cancel__dot {
+    fill: var(--ink);
+    stroke: none;
+  }
+
+  /* With JS + motion allowed, the postmark lands when the stamp scrolls into view */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .cancel {
+      opacity: 0;
+      transform: rotate(-10deg) scale(1.35);
+      transition:
+        opacity 220ms ease-out,
+        transform 340ms cubic-bezier(0.2, 0.9, 0.3, 1.25);
+    }
+    :global(.js) .is-cancelled .cancel {
+      opacity: 0.75;
+      transform: rotate(-10deg) scale(1);
+    }
+  }
+
+  /* ---------- Text beneath the stamp ---------- */
+  .milestone__title {
+    font-size: var(--step-1);
+    color: var(--ink);
+  }
+  .milestone__body {
+    margin-top: var(--space-2xs);
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  /* ---------- Tablet: 2 columns ---------- */
+  @media (min-width: 40em) {
+    .timeline {
+      --stamp-w: 10rem;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--space-xl) var(--space-l);
+      padding-left: 0;
+    }
+    .milestone--special { --stamp-w: 12rem; }
+    .timeline::before,
+    .milestone::before { display: none; }
+  }
+
+  /* ---------- Desktop: 4 × 2 with a snaking airmail route ---------- */
+  @media (min-width: 64em) {
+    .timeline {
+      --col-gap: 2rem;
+      --row-gap: 3.5rem;
+      --zone-h: 16rem;
+      --stamp-w: min(10.5rem, 78%);
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--row-gap) var(--col-gap);
+    }
+    .milestone--special { --stamp-w: min(12.75rem, 96%); }
+
+    /* Row 2 runs right to left so the route reads in year order */
+    .milestone:nth-child(5) { grid-area: 2 / 4; }
+    .milestone:nth-child(6) { grid-area: 2 / 3; }
+    .milestone:nth-child(7) { grid-area: 2 / 2; }
+    .milestone:nth-child(8) { grid-area: 2 / 1; }
+
+    /* Every stamp sits centred in a zone of the same height, so the route runs at one y */
+    .milestone__zone {
+      height: var(--zone-h);
+      display: flex;
+      align-items: center;
+    }
+
+    .milestone::before,
+    .milestone::after {
+      content: '';
+      position: absolute;
+      display: block;
+      width: auto;
+      height: auto;
+      background: none;
+      border: 0;
+      border-radius: 0;
+    }
+    .milestone::before { display: none; }
+
+    /* Row 1: route to the next stamp on the right */
+    .milestone:nth-child(-n + 3)::after {
+      top: calc(var(--zone-h) / 2);
+      left: 25%;
+      width: calc(100% + var(--col-gap));
+      border-top: var(--route);
+    }
+
+    /* Stamp 4: right, then down into row 2 */
+    .milestone:nth-child(4)::after {
+      top: calc(var(--zone-h) / 2);
+      bottom: calc(-1 * var(--row-gap));
+      left: 25%;
+      right: calc(-1 * var(--col-gap) / 2);
+      border-top: var(--route);
+      border-right: var(--route);
+      border-top-right-radius: 1.25rem;
+    }
+
+    /* Stamp 5: coming down from above, then on to the left */
+    .milestone:nth-child(5)::before {
+      display: block;
+      top: 0;
+      height: calc(var(--zone-h) / 2);
+      left: 25%;
+      right: calc(-1 * var(--col-gap) / 2);
+      border-right: var(--route);
+      border-bottom: var(--route);
+      border-bottom-right-radius: 1.25rem;
+    }
+
+    /* Row 2: route to the next stamp on the left */
+    .milestone:nth-child(5)::after,
+    .milestone:nth-child(6)::after,
+    .milestone:nth-child(7)::after {
+      top: calc(var(--zone-h) / 2);
+      right: 75%;
+      width: calc(100% + var(--col-gap));
+      border-top: var(--route);
+    }
+
+    /* Tilts: decorative stamps only, alternating */
+    .milestone:nth-child(odd) .stamp-shadow { transform: rotate(-1.5deg); }
+    .milestone:nth-child(even) .stamp-shadow { transform: rotate(1deg); }
+  }
+</style>
+
+<script>
+  const stamps = document.querySelectorAll<HTMLElement>('[data-stamp]');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (reduce || !('IntersectionObserver' in window)) {
+    stamps.forEach((stamp) => stamp.classList.add('is-cancelled'));
+  } else {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add('is-cancelled');
+          observer.unobserve(entry.target);
+        }
+      },
+      { threshold: 0.5 },
+    );
+    stamps.forEach((stamp) => observer.observe(stamp));
+  }
+</script>
