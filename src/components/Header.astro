@@ -149,7 +149,9 @@ const links = [
     .site-header[data-open] .menu-toggle__icon::before { transform: translateY(6px) rotate(45deg); }
     .site-header[data-open] .menu-toggle__icon::after { transform: translateY(-6px) rotate(-45deg); }
 
-    /* No JS: nav stays visible as a wrapping row */
+    /* No JS: nav stays visible as a wrapping row. That makes the header two rows tall,
+       so it scrolls away instead of sticking and covering the section a link jumps to. */
+    :global(html:not(.js)) .site-header { position: relative; }
     .bar { height: auto; min-height: var(--bar-h); }
     .bar__inner { flex-wrap: wrap; padding-block: var(--space-2xs); }
     .site-nav__list { flex-wrap: wrap; }
@@ -162,6 +164,7 @@ const links = [
       position: absolute;
       inset-inline: 0;
       top: 100%;
+      max-height: calc(100vh - var(--header-h)); /* fallback for browsers without dvh */
       max-height: calc(100dvh - var(--header-h));
       overflow-y: auto;
       background: var(--card);
