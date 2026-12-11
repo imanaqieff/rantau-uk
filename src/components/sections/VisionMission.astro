@@ -1,0 +1,10 @@
+---
+import content from '../../data/content.json';
+import SectionShell from '../SectionShell.astro';
+const { vision_mission } = content;
+// TODO (vision step): mission, 4 commitments with original SVG icons, 3 values.
+---
+
+<SectionShell id="vision" title="Vision & mission">
+  <p class="lead">{vision_mission.vision}</p>
+</SectionShell>

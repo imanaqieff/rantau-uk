@@ -1,0 +1,13 @@
+---
+import content from '../../data/content.json';
+import SectionShell from '../SectionShell.astro';
+const { flagship_event: festival } = content;
+// TODO (festival step): string lights, highlights, postcard map, timetable tabs, ticket stubs, CTAs + modal.
+---
+
+<SectionShell id="festival" title={festival.name} tone="navy">
+  <p class="lead">{festival.tagline}</p>
+  <div id="tickets"></div>
+  <div id="volunteer"></div>
+  <div id="stalls"></div>
+</SectionShell>

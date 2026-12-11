@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import AirmailStripe from '../components/AirmailStripe.astro';
+import About from '../components/sections/About.astro';
+import History from '../components/sections/History.astro';
+import VisionMission from '../components/sections/VisionMission.astro';
+import Committee from '../components/sections/Committee.astro';
+import Festival from '../components/sections/Festival.astro';
+import Testimonials from '../components/sections/Testimonials.astro';
+import GetInvolved from '../components/sections/GetInvolved.astro';
+import Contact from '../components/sections/Contact.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<BaseLayout>
+  <Header />
+  <main id="main">
+    <Hero />
+    <About />
+    <History />
+    <VisionMission />
+    <Committee />
+    <AirmailStripe size="thick" />
+    <Festival />
+    <AirmailStripe size="thick" />
+    <Testimonials />
+    <GetInvolved />
+    <Contact />
+  </main>
+  <Footer />
+</BaseLayout>

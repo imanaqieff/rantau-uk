@@ -1,0 +1,19 @@
+---
+/** Decorative airmail-stripe divider. Reusable between sections. */
+interface Props {
+  size?: 'thin' | 'regular' | 'thick';
+  class?: string;
+}
+const { size = 'regular', class: className } = Astro.props;
+---
+
+<div class:list={['airmail-stripe', `airmail-stripe--${size}`, className]} aria-hidden="true"></div>
+
+<style>
+  .airmail-stripe {
+    height: 0.625rem;
+    background: var(--stripe);
+  }
+  .airmail-stripe--thin { height: 0.25rem; --stripe-unit: 0.5rem; }
+  .airmail-stripe--thick { height: 1rem; }
+</style>

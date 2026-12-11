@@ -1,0 +1,268 @@
+---
+import content from '../data/content.json';
+import Logo from './Logo.astro';
+import DemoLabel from './DemoLabel.astro';
+import AirmailStripe from './AirmailStripe.astro';
+
+const links = [
+  { href: '#about', label: 'About' },
+  { href: '#history', label: 'History' },
+  { href: '#vision', label: 'Vision' },
+  { href: '#committee', label: 'Committee' },
+  { href: '#festival', label: 'Festival' },
+  { href: '#join', label: 'Get involved' },
+  { href: '#contact', label: 'Contact' },
+];
+---
+
+<header class="site-header" data-header>
+  <DemoLabel />
+  <div class="bar">
+    <div class="container bar__inner">
+      <a class="brand" href="#top">
+        <Logo size={44} />
+        <span class="brand__name">{content.about.name}</span>
+      </a>
+
+      <button
+        class="menu-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="site-nav"
+        data-menu-toggle
+      >
+        <span class="menu-toggle__icon" aria-hidden="true"></span>
+        <span class="menu-toggle__label" data-menu-label>Menu</span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Main">
+        <ul class="site-nav__list">
+          {
+            links.map((link) => (
+              <li>
+                <a class="site-nav__link" href={link.href} data-nav-link>
+                  {link.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </div>
+  </div>
+  <AirmailStripe size="thin" />
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .bar {
+    height: var(--bar-h);
+    background: var(--card);
+  }
+
+  .bar__inner {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s);
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    color: var(--navy);
+    text-decoration: none;
+  }
+  .brand__name {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    line-height: 1;
+    color: var(--ink);
+  }
+
+  /* Desktop nav */
+  .site-nav__list {
+    display: flex;
+    gap: clamp(0.75rem, 1.6vw, 1.5rem);
+    list-style: none;
+    padding: 0;
+  }
+
+  .site-nav__link {
+    display: inline-block;
+    padding-block: var(--space-2xs);
+    font-size: 0.9375rem;
+    font-weight: var(--fw-bold);
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+  }
+  .site-nav__link:hover { border-bottom-color: var(--line); }
+  .site-nav__link[aria-current='true'] {
+    color: var(--red);
+    border-bottom-color: var(--red);
+  }
+
+  .menu-toggle { display: none; }
+
+  /* Mobile: collapse into a panel (only when JS is available) */
+  @media (max-width: 59.99em) {
+    :global(.js) .menu-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2xs);
+      min-height: 2.75rem;
+      padding: 0 var(--space-xs);
+      background: var(--card);
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      border-radius: var(--radius-s);
+      font-weight: var(--fw-bold);
+      cursor: pointer;
+    }
+
+    .menu-toggle__icon,
+    .menu-toggle__icon::before,
+    .menu-toggle__icon::after {
+      display: block;
+      width: 1.125rem;
+      height: 2px;
+      background: currentColor;
+      transition: transform 150ms ease;
+    }
+    .menu-toggle__icon { position: relative; }
+    .menu-toggle__icon::before,
+    .menu-toggle__icon::after { content: ''; position: absolute; left: 0; }
+    .menu-toggle__icon::before { top: -6px; }
+    .menu-toggle__icon::after { top: 6px; }
+
+    .site-header[data-open] .menu-toggle__icon { background: transparent; }
+    .site-header[data-open] .menu-toggle__icon::before { transform: translateY(6px) rotate(45deg); }
+    .site-header[data-open] .menu-toggle__icon::after { transform: translateY(-6px) rotate(-45deg); }
+
+    /* No JS: nav stays visible as a wrapping row */
+    .bar { height: auto; min-height: var(--bar-h); }
+    .bar__inner { flex-wrap: wrap; padding-block: var(--space-2xs); }
+    .site-nav__list { flex-wrap: wrap; }
+
+    :global(.js) .bar { height: var(--bar-h); }
+    :global(.js) .bar__inner { flex-wrap: nowrap; padding-block: 0; }
+
+    :global(.js) .site-nav {
+      display: none;
+      position: absolute;
+      inset-inline: 0;
+      top: 100%;
+      max-height: calc(100dvh - var(--header-h));
+      overflow-y: auto;
+      background: var(--card);
+      border-bottom: 2px solid var(--ink);
+      box-shadow: var(--shadow-paper);
+    }
+    .site-header[data-open] .site-nav { display: block; }
+
+    :global(.js) .site-nav__list {
+      flex-direction: column;
+      gap: 0;
+      width: min(100% - 2 * var(--gutter), var(--container));
+      margin-inline: auto;
+      padding-block: var(--space-2xs) var(--space-s);
+    }
+    :global(.js) .site-nav__link {
+      display: block;
+      padding-block: var(--space-xs);
+      font-family: var(--font-display);
+      font-size: var(--step-2);
+      font-weight: 400;
+      border-bottom: 1px dashed var(--line);
+    }
+    :global(.js) .site-nav__link[aria-current='true'] {
+      border-bottom: 1px dashed var(--red);
+    }
+  }
+</style>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-header]');
+  const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  const label = document.querySelector<HTMLElement>('[data-menu-label]');
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-nav-link]'));
+  const desktop = window.matchMedia('(min-width: 60em)');
+
+  if (header && toggle && label) {
+    const isOpen = () => header.hasAttribute('data-open');
+
+    const setOpen = (open: boolean, returnFocus = true) => {
+      header.toggleAttribute('data-open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+      label.textContent = open ? 'Close' : 'Menu';
+      document.body.classList.toggle('menu-open', open);
+      if (open) links[0]?.focus();
+      else if (returnFocus) toggle.focus();
+    };
+
+    toggle.addEventListener('click', () => setOpen(!isOpen()));
+
+    // Esc closes; Tab cycles inside [toggle, ...links] while open
+    document.addEventListener('keydown', (event) => {
+      if (!isOpen()) return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setOpen(false);
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const focusables: HTMLElement[] = [toggle, ...links];
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      const active = document.activeElement as HTMLElement | null;
+      if (!active || !focusables.includes(active)) {
+        event.preventDefault();
+        first.focus();
+      } else if (event.shiftKey && active === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    });
+
+    links.forEach((link) =>
+      link.addEventListener('click', () => {
+        if (isOpen()) setOpen(false, false);
+      }),
+    );
+
+    desktop.addEventListener('change', (event) => {
+      if (event.matches && isOpen()) setOpen(false, false);
+    });
+  }
+
+  // Active-section highlight: the section crossing a band near the top of the viewport wins.
+  const linkById = new Map(links.map((link) => [link.hash.slice(1), link]));
+  const sections = Array.from(document.querySelectorAll<HTMLElement>('main > section[id]'));
+
+  const setActive = (id: string | null) => {
+    links.forEach((link) => link.removeAttribute('aria-current'));
+    const link = id ? linkById.get(id) : undefined;
+    link?.setAttribute('aria-current', 'true');
+  };
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) setActive(entry.target.id);
+      }
+    },
+    { rootMargin: '-35% 0px -60% 0px' },
+  );
+  sections.forEach((section) => observer.observe(section));
+</script>

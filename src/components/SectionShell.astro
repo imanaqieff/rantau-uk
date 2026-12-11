@@ -1,0 +1,19 @@
+---
+/** Wrapper for every page section: landmark + labelled h2 + container. */
+interface Props {
+  id: string;
+  title: string;
+  tone?: 'paper' | 'card' | 'navy';
+  class?: string;
+}
+const { id, title, tone = 'paper', class: className } = Astro.props;
+const headingId = `${id}-title`;
+---
+
+<section id={id} class:list={['section', `section--${tone}`, className]} aria-labelledby={headingId}>
+  <slot name="before" />
+  <div class="container">
+    <h2 id={headingId} class="section-title">{title}</h2>
+    <slot />
+  </div>
+</section>

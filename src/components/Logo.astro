@@ -1,0 +1,66 @@
+---
+/**
+ * Rantau UK logo: an original wau bulan (moon kite) inside a postmark ring.
+ * Decorative by default (aria-hidden): the visible wordmark or link text names it.
+ * Colours follow CSS vars so it works on paper and on navy:
+ *   ring: currentColor · wings: --logo-wing · head/tail: --logo-accent · centre: --yellow
+ */
+interface Props {
+  size?: number;
+  /** Show "RANTAU UK · LONDON · 1998" around the ring (only legible at ~80px+). */
+  ringText?: boolean;
+  /** Unique suffix so multiple ring-text logos don't share an id. */
+  idSuffix?: string;
+  class?: string;
+}
+const { size = 44, ringText = false, idSuffix = 'a', class: className } = Astro.props;
+const ringId = `logo-ring-${idSuffix}`;
+---
+
+<svg
+  class:list={['logo', className]}
+  viewBox="0 0 120 120"
+  width={size}
+  height={size}
+  aria-hidden="true"
+  focusable="false"
+>
+  <circle cx="60" cy="60" r="56" fill="none" stroke="currentColor" stroke-width="3"></circle>
+  <circle cx="60" cy="60" r="41" fill="none" stroke="currentColor" stroke-width={ringText ? 1.5 : 0}></circle>
+  {
+    ringText ? (
+      <>
+        <path id={ringId} d="M60 60 m-48.5 0 a48.5 48.5 0 1 1 97 0 a48.5 48.5 0 1 1 -97 0" fill="none" />
+        <text
+          font-family="Libre Franklin, Arial, sans-serif"
+          font-size="9.5"
+          font-weight="600"
+          letter-spacing="1.6"
+          fill="currentColor"
+        >
+          <textPath href={`#${ringId}`} startOffset="2">RANTAU UK · LONDON · 1998 ·</textPath>
+        </text>
+      </>
+    ) : (
+      <circle cx="60" cy="60" r="49" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 4" />
+    )
+  }
+  <g transform="translate(60 60) scale(1.5) translate(-32 -28)">
+    <!-- wings -->
+    <path
+      d="M32 17 C24 17 15 19 11 25 C18 25 26 27 32 31 C38 27 46 25 53 25 C49 19 40 17 32 17 Z"
+      style="fill: var(--logo-wing, #0b1033)"></path>
+    <!-- head -->
+    <path d="M32 9 L35 14 L32 17 L29 14 Z" style="fill: var(--logo-accent, #b4182d)"></path>
+    <!-- spine -->
+    <path d="M32 30 V39" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
+    <!-- crescent tail (bulan) -->
+    <path d="M19 38 C22 47.5 42 47.5 45 38 C40 42.5 24 42.5 19 38 Z" style="fill: var(--logo-accent, #b4182d)"></path>
+    <!-- centre diamond -->
+    <path d="M32 20.5 L34.5 23.5 L32 26.5 L29.5 23.5 Z" fill="#f5c400"></path>
+  </g>
+</svg>
+
+<style>
+  .logo { flex: none; }
+</style>

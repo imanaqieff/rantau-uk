@@ -1,0 +1,52 @@
+---
+import '../styles/global.css';
+import content from '../data/content.json';
+
+// Self-hosted woff2 (latin subset), emitted by Vite with hashed URLs.
+import youngSerif from '@fontsource/young-serif/files/young-serif-latin-400-normal.woff2?url';
+import franklin400 from '@fontsource/libre-franklin/files/libre-franklin-latin-400-normal.woff2?url';
+import franklin600 from '@fontsource/libre-franklin/files/libre-franklin-latin-600-normal.woff2?url';
+
+const latin =
+  'U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD';
+
+const face = (family: string, url: string, weight: number) =>
+  `@font-face{font-family:"${family}";src:url("${url}") format("woff2");font-weight:${weight};font-style:normal;font-display:swap;unicode-range:${latin}}`;
+
+const fontFaces = [
+  face('Young Serif', youngSerif, 400),
+  face('Libre Franklin', franklin400, 400),
+  face('Libre Franklin', franklin600, 600),
+].join('');
+
+const { about } = content;
+const title = `${about.name} — ${about.tagline}`;
+const description = about.summary;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0b1033" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={about.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta name="twitter:card" content="summary" />
+
+    <!-- Only the hero (display) font is preloaded -->
+    <link rel="preload" href={youngSerif} as="font" type="font/woff2" crossorigin />
+    <style is:inline set:html={fontFaces}></style>
+    <script is:inline>document.documentElement.classList.add('js');</script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <slot />
+  </body>
+</html>

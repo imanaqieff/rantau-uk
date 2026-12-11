@@ -1,0 +1,10 @@
+---
+import content from '../../data/content.json';
+import SectionShell from '../SectionShell.astro';
+const { about } = content;
+// TODO (about step): description, name_meaning, key_facts, chapters, founded.
+---
+
+<SectionShell id="about" title="About">
+  <p class="lead">{about.summary}</p>
+</SectionShell>

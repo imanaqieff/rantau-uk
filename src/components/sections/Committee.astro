@@ -1,0 +1,10 @@
+---
+import content from '../../data/content.json';
+import SectionShell from '../SectionShell.astro';
+const { committee } = content;
+// TODO (committee step): 8 postcards with initials stamp avatars, route hometown → UK base, bio, quote.
+---
+
+<SectionShell id="committee" title="Committee" tone="card">
+  <p class="lead">{committee.intro}</p>
+</SectionShell>

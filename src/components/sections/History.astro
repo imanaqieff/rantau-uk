@@ -1,0 +1,10 @@
+---
+import content from '../../data/content.json';
+import SectionShell from '../SectionShell.astro';
+const { history } = content;
+// TODO (history step): 8 postage stamps (year, title, body + SVG) in a 4x2 grid on an airmail route; single column on mobile.
+---
+
+<SectionShell id="history" title="History" tone="card">
+  <p class="lead">{history.intro}</p>
+</SectionShell>

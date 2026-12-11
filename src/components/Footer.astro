@@ -1,0 +1,30 @@
+---
+import content from '../data/content.json';
+import Logo from './Logo.astro';
+import AirmailStripe from './AirmailStripe.astro';
+---
+
+<footer class="site-footer">
+  <AirmailStripe />
+  <div class="container site-footer__inner">
+    <Logo size={96} ringText idSuffix="footer" />
+    <p class="site-footer__text">{content.footer.text}</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    --focus: var(--yellow);
+    --logo-wing: var(--paper);
+    background: var(--navy);
+    color: var(--paper);
+  }
+  .site-footer__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-m);
+    padding-block: var(--space-xl);
+  }
+  .site-footer__text { font-size: var(--step--1); }
+</style>

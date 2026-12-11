@@ -1,0 +1,96 @@
+---
+import content from '../data/content.json';
+const { about } = content;
+// Skeleton: envelope frame, address block and working CTAs.
+// TODO (hero step): "London 1998" postmark, wau stamp, envelope flap details.
+---
+
+<section id="top" class="hero" aria-labelledby="hero-title">
+  <div class="container">
+    <div class="envelope airmail-border">
+      <div class="envelope__return">
+        <div class="envelope__ctas">
+          <a class="btn btn--primary" href={about.hero_cta_primary.href}>{about.hero_cta_primary.label}</a>
+          <a class="btn btn--secondary" href={about.hero_cta_secondary.href}>{about.hero_cta_secondary.label}</a>
+        </div>
+      </div>
+
+      <div class="envelope__marks" aria-hidden="true">
+        <!-- postmark + wau stamp go here -->
+      </div>
+
+      <div class="envelope__address">
+        <h1 id="hero-title" class="hero__title">
+          <span class="hero__name">{about.name}<span class="sr-only">:</span></span>
+          <span class="hero__tagline">{about.tagline}</span>
+        </h1>
+        <p class="hero__lines">
+          <span>{about.full_name}</span>
+          <span lang="ms">{about.full_name_malay}</span>
+          <span>{about.based_in}</span>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    padding-block: var(--space-xl) var(--space-2xl);
+  }
+
+  .envelope {
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      'marks'
+      'address'
+      'return';
+    gap: var(--space-l);
+    padding: clamp(1.25rem, 4vw, 3rem);
+    box-shadow: var(--shadow-paper);
+  }
+
+  @media (min-width: 48em) {
+    .envelope {
+      grid-template-columns: 1fr auto;
+      grid-template-areas:
+        'return marks'
+        'address address';
+      min-height: 26rem;
+    }
+    .envelope__address { padding-left: clamp(0rem, 18vw, 16rem); }
+  }
+
+  .envelope__return { grid-area: return; }
+  .envelope__marks { grid-area: marks; min-height: 4rem; }
+  .envelope__address { grid-area: address; align-self: end; }
+
+  .envelope__ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+  }
+
+  .hero__title { display: grid; gap: var(--space-2xs); }
+  .hero__name {
+    font-size: var(--step-1);
+    color: var(--red);
+  }
+  .hero__tagline {
+    font-size: var(--step-5);
+    color: var(--ink);
+    padding-bottom: var(--space-2xs);
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .hero__lines {
+    display: grid;
+    margin-top: var(--space-s);
+    color: var(--ink-muted);
+  }
+  .hero__lines span {
+    padding-block: var(--space-3xs);
+    border-bottom: 1px solid var(--line);
+  }
+</style>

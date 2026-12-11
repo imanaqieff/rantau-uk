@@ -1,0 +1,95 @@
+/* Rantau UK design tokens: concept B "Surat dari Rantau" (letters home by airmail).
+   Colour rules:
+   - Body text: --ink on --paper.
+   - --red: accents and large text.
+   - --yellow: only as a fill behind dark text, or as text/accent on --navy. Never text on paper.
+   - --navy: the single "night" section (Festival), header customs strip and footer. */
+
+:root {
+  /* Colour */
+  --paper: #eef2f8;        /* cool airmail paper (page background) */
+  --card: #ffffff;         /* envelope / postcard / stamp surface */
+  --ink: #1c2340;          /* body text */
+  --ink-muted: #46506e;    /* secondary text, 7:1 on paper */
+  --red: #b4182d;          /* airmail stripe red, accents, large text */
+  --red-deep: #8f1223;     /* hover/pressed red */
+  --navy: #0b1033;         /* airmail stripe blue, night section */
+  --yellow: #f5c400;       /* stamp yellow: fills, or accents on navy */
+  --line: #c9d1e1;         /* hairlines, perforation shadows on paper */
+
+  --focus: var(--navy);    /* overridden to --yellow on navy */
+
+  /* Type */
+  --font-display: "Young Serif", Georgia, "Times New Roman", serif;
+  --font-body: "Libre Franklin", "Helvetica Neue", Arial, sans-serif;
+  --fw-regular: 400;
+  --fw-bold: 600;
+
+  /* Major-third scale (1.25), fluid above step 0 */
+  --step--1: 0.8125rem;
+  --step-0: 1.0625rem;
+  --step-1: clamp(1.2rem, 1.12rem + 0.4vw, 1.375rem);
+  --step-2: clamp(1.44rem, 1.28rem + 0.8vw, 1.75rem);
+  --step-3: clamp(1.73rem, 1.45rem + 1.4vw, 2.375rem);
+  --step-4: clamp(2.07rem, 1.6rem + 2.4vw, 3.25rem);
+  --step-5: clamp(2.5rem, 1.7rem + 4vw, 4.5rem);
+
+  --leading-tight: 1.15;
+  --leading-body: 1.6;
+  --measure: 66ch;
+
+  /* Spacing */
+  --space-3xs: 0.25rem;
+  --space-2xs: 0.5rem;
+  --space-xs: 0.75rem;
+  --space-s: 1rem;
+  --space-m: 1.5rem;
+  --space-l: 2rem;
+  --space-xl: 3rem;
+  --space-2xl: clamp(3.5rem, 2.5rem + 4vw, 6rem);
+  --space-3xl: clamp(5rem, 3.5rem + 6vw, 9rem);
+
+  /* Layout */
+  --container: 74rem;
+  --gutter: clamp(1rem, 4vw, 2rem);
+
+  /* Radii: paper has small corners; stamps have none (perforations instead) */
+  --radius-none: 0;
+  --radius-s: 3px;
+  --radius-m: 6px;
+
+  /* Tilt: decorative frames only, never body text. 0 on small screens. */
+  --tilt-a: 0deg;
+  --tilt-b: 0deg;
+
+  /* Airmail stripe */
+  --stripe-unit: 0.75rem;
+  --stripe: repeating-linear-gradient(
+    -45deg,
+    var(--red) 0 calc(var(--stripe-unit) * 1.5),
+    var(--card) calc(var(--stripe-unit) * 1.5) calc(var(--stripe-unit) * 2),
+    var(--navy) calc(var(--stripe-unit) * 2) calc(var(--stripe-unit) * 3.5),
+    var(--card) calc(var(--stripe-unit) * 3.5) calc(var(--stripe-unit) * 4)
+  );
+
+  /* Shadow tinted with ink, used sparingly for paper objects */
+  --shadow-paper: 0 1px 0 rgb(28 35 64 / 0.08), 0 12px 24px -14px rgb(28 35 64 / 0.4);
+
+  /* Sticky header: customs strip (2rem) + bar + stripe (0.25rem) */
+  --demo-h: 2rem;
+  --bar-h: 4rem;
+  --header-h: calc(var(--demo-h) + var(--bar-h) + 0.25rem);
+}
+
+@media (min-width: 48em) {
+  :root {
+    --tilt-a: -1.25deg;
+    --tilt-b: 2deg;
+  }
+}
+
+@media (min-width: 60em) {
+  :root {
+    --bar-h: 4.5rem;
+  }
+}
