@@ -155,10 +155,13 @@ const countdownTarget = '2027-06-12T11:00:00+01:00';
 
       <!-- 8. CTAs -->
       <div class="fest-ctas">
-        <a class="btn btn--primary" href={ctaTickets.href}>{ctaTickets.label}</a>
-        <a class="btn btn--night" href={ctaVolunteer.href}>{ctaVolunteer.label}</a>
-        <a class="btn btn--night" href={ctaStalls.href}>{ctaStalls.label}</a>
+        <a class="btn btn--primary" href={ctaTickets.href} data-open-form="tickets">{ctaTickets.label}</a>
+        <a class="btn btn--night" href={ctaVolunteer.href} data-open-form="volunteer">{ctaVolunteer.label}</a>
+        <a class="btn btn--night" href={ctaStalls.href} data-open-form="stall">{ctaStalls.label}</a>
       </div>
+      <noscript>
+        <p class="noscript-note">The ticket, volunteer and stall forms need JavaScript, which is turned off in your browser. You can still use the details under Contact.</p>
+      </noscript>
     </header>
 
     <!-- 3. Last year -->
@@ -380,6 +383,9 @@ const countdownTarget = '2027-06-12T11:00:00+01:00';
       <!-- 7. Tickets -->
       <section id="tickets" class="tickets" aria-labelledby="tickets-title">
         <h3 id="tickets-title" class="fest-subtitle">Tickets</h3>
+        <noscript>
+          <p class="noscript-note">The ticket picker needs JavaScript, which is turned off in your browser.</p>
+        </noscript>
         <ul class="ticket-list" role="list">
           {
             fest.tickets.map((t) => {

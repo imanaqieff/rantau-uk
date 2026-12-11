@@ -1,0 +1,45 @@
+---
+/** A checkbox on the paper form, label to the right, whole row is a 44px+ target. */
+interface Props {
+  id: string;
+  label: string;
+  name?: string;
+  value?: string;
+  required?: boolean;
+  msgMissing?: string;
+  /** set inside a group fieldset: the group owns the error line */
+  inGroup?: boolean;
+}
+const { id, label, name = id, value = 'yes', required = false, msgMissing, inGroup = false } = Astro.props;
+---
+
+{
+  inGroup ? (
+    <label class="fd-check" for={id}>
+      <input type="checkbox" id={id} name={name} value={value} />
+      <span>{label}</span>
+    </label>
+  ) : (
+    <div class="fd-field" data-field>
+      <label class="fd-check" for={id}>
+        <input
+          type="checkbox"
+          id={id}
+          name={name}
+          value={value}
+          required={required}
+          data-describedby=""
+          data-msg-missing={msgMissing}
+        />
+        <span>
+          {label}
+          {required && <span class="fd-req"><span aria-hidden="true">*</span> required</span>}
+        </span>
+      </label>
+      <p class="fd-error" id={`${id}-error`} data-error hidden>
+        <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 1.5 19 18H1z" fill="currentColor"></path><path d="M10 7v5" stroke="#fff" stroke-width="2" stroke-linecap="round"></path><circle cx="10" cy="14.9" r="1.15" fill="#fff"></circle></svg>
+        <span><span class="sr-only">Error: </span><span data-error-text></span></span>
+      </p>
+    </div>
+  )
+}

@@ -2,7 +2,7 @@
 import content from '../../data/content.json';
 const { get_involved } = content.optional_extras;
 
-// One action per option, in JSON order. Member + affiliate stay here (mock form comes later).
+// One action per option, in JSON order. Without JS the links fall back to the section anchors.
 const actions = [
   { label: 'Join', href: '#join', form: 'member' },
   { label: 'Volunteer', href: '#volunteer', form: 'volunteer' },
@@ -28,13 +28,16 @@ const tones = ['airmail', 'yellow', 'sky', 'mint'];
               {option.title}
             </h3>
             <p class="reply__body">{option.body}</p>
-            <a class="btn btn--primary reply__btn" href={actions[i].href} data-form={actions[i].form}>
+            <a class="btn btn--primary reply__btn" href={actions[i].href} data-open-form={actions[i].form}>
               {actions[i].label}
             </a>
           </li>
         ))
       }
     </ul>
+    <noscript>
+      <p class="noscript-note">The membership, volunteer and affiliation forms need JavaScript, which is turned off in your browser. You can still reach us using the details under Contact.</p>
+    </noscript>
   </div>
 </section>
 
