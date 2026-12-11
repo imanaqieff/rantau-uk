@@ -114,12 +114,12 @@ const wave = (y: number) => `M66 ${y} q8 -5 16 0 t16 0 t16 0 t16 0 t16 0`;
     width: var(--stamp-w);
   }
 
+  /* The 5:6 ratio sits on this unpadded wrapper and the stamp fills it. On the padded stamp
+     itself, WebKit added the padding on top of the ratio and drew every stamp 20px taller. */
   .stamp-shadow {
-    filter: drop-shadow(0 1px 2px rgb(28 35 64 / 0.35));
-  }
-
-  .stamp {
+    display: grid;
     aspect-ratio: 5 / 6;
+    filter: drop-shadow(0 1px 2px rgb(28 35 64 / 0.35));
   }
 
   .stamp__face {

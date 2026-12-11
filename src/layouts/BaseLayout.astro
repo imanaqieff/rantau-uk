@@ -48,7 +48,7 @@ const ogImageAlt = `${about.name}: an airmail envelope with a London 1998 postma
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
 
     <meta property="og:type" content="website" />
-    <meta property="og:url" content={canonical} />
+    {!noindex && <meta property="og:url" content={canonical} />}
     <meta property="og:site_name" content={about.name} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />

@@ -6,6 +6,8 @@ dist/
 .env.*
 .DS_Store
 Thumbs.db
+desktop.ini
+npm-debug.log*
 
 # Lighthouse reports (local measurements)
 lighthouse-reports/

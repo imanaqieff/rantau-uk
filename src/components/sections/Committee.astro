@@ -187,9 +187,12 @@ const schemes = ['navy', 'red', 'yellow', 'green'] as const;
   .postcard__picture {
     filter: drop-shadow(0 1px 1.5px rgb(28 35 64 / 0.4));
   }
+  /* Explicit 5:6 height rather than aspect-ratio: with the perforation padding,
+     WebKit added the padding on top of the ratio and drew the stamp 20px taller */
   .avatar {
-    width: 5.5rem;
-    aspect-ratio: 5 / 6;
+    --aw: 5.5rem;
+    width: var(--aw);
+    height: calc(var(--aw) * 1.2);
     transform: rotate(calc(var(--stamp-tilt, -2deg) * var(--tilt-on)));
   }
   /* stamp face: initials as the "denomination" top-left, motif as the picture bottom-right */
@@ -296,7 +299,7 @@ const schemes = ['navy', 'red', 'yellow', 'green'] as const;
       justify-content: center;
       padding-top: var(--space-2xs);
     }
-    .avatar { width: 6.5rem; }
+    .avatar { --aw: 6.5rem; }
     .avatar__initials { font-size: 1.75rem; }
   }
 
@@ -309,6 +312,6 @@ const schemes = ['navy', 'red', 'yellow', 'green'] as const;
     .postcards__item:nth-child(odd) .postcard { --card-tilt: -1.5deg; --stamp-tilt: 2deg; }
     .postcards__item:nth-child(even) .postcard { --card-tilt: 1.25deg; --stamp-tilt: -2.5deg; }
     /* the President's card gets a slightly bigger stamp */
-    .postcards__item--lead .avatar { width: 7rem; }
+    .postcards__item--lead .avatar { --aw: 7rem; }
   }
 </style>
