@@ -41,12 +41,7 @@ const counts = (value: string) => value !== founded && /\d/.test(value);
             <li class="fact">
               <span class="fact__value">
                 {counts(fact.value) ? (
-                  <>
-                    <span class="sr-only">{fact.value}</span>
-                    <span aria-hidden="true" data-count={fact.value}>
-                      {fact.value}
-                    </span>
-                  </>
+                  <span data-count={fact.value}>{fact.value}</span>
                 ) : (
                   fact.value
                 )}

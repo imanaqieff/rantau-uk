@@ -24,7 +24,7 @@ const wave = (y: number) => `M66 ${y} q8 -5 16 0 t16 0 t16 0 t16 0 t16 0`;
                 <div class="stamp perforated">
                   <div class="stamp__face">
                     <StampArt year={m.year} />
-                    <span class="stamp__year" aria-hidden="true">
+                    <span class="stamp__year">
                       {m.year}
                     </span>
                   </div>
@@ -46,7 +46,6 @@ const wave = (y: number) => `M66 ${y} q8 -5 16 0 t16 0 t16 0 t16 0 t16 0`;
           </div>
 
           <h3 class="milestone__title">
-            <span class="sr-only">{m.year}: </span>
             {m.title}
           </h3>
           <p class="milestone__body">{m.body}</p>
