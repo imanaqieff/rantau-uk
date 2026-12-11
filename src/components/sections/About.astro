@@ -55,10 +55,10 @@ const counts = (value: string) => value !== founded && /\d/.test(value);
 
     <div class="about__route">
       <h3 class="route__title">Regional chapters</h3>
-      <ul class="route" role="list">
+      <ul class="route" role="list" style={`--stops: ${about.chapters.length}`}>
         {
-          about.chapters.map((chapter) => (
-            <li class="route__stop">
+          about.chapters.map((chapter, i) => (
+            <li class="route__stop" style={`--stop: ${i + 1}`}>
               <span class="tag">
                 <span class="tag__inner">
                   <span class="tag__hole" aria-hidden="true" />
@@ -161,16 +161,27 @@ const counts = (value: string) => value !== founded && /\d/.test(value);
   .about__facts {
     margin-top: var(--space-xl);
   }
+  /* Five franking marks, packed like real postmarks rather than left in a ragged row:
+     2-1-2 on phones, 3 over 2 on tablets, one even row on desktop.
+     Each mark spans two half-columns, so a row can sit half a mark across. */
   .facts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-s) var(--space-m);
+    --size: 8.75rem;
+    --g: var(--space-s);
+    display: grid;
+    grid-template-columns: repeat(4, calc((var(--size) + var(--g)) / 2));
+    justify-content: center;
+    row-gap: var(--space-3xs);
     padding: 0;
     list-style: none;
   }
+  .fact:nth-child(1) { grid-area: 1 / 1 / 2 / 3; }
+  .fact:nth-child(2) { grid-area: 1 / 3 / 2 / 5; }
+  .fact:nth-child(3) { grid-area: 2 / 2 / 3 / 4; }
+  .fact:nth-child(4) { grid-area: 3 / 1 / 4 / 3; }
+  .fact:nth-child(5) { grid-area: 3 / 3 / 4 / 5; }
   .fact {
-    --size: 8.75rem;
     position: relative;
+    justify-self: center;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -192,7 +203,7 @@ const counts = (value: string) => value !== founded && /\d/.test(value);
   }
   .fact__value {
     font-family: var(--font-display);
-    font-size: var(--step-3);
+    font-size: min(var(--step-3), var(--size) * 0.22); /* "5,800+" stays inside the inner ring */
     line-height: 1;
     color: var(--red);
     font-variant-numeric: tabular-nums;
@@ -207,11 +218,25 @@ const counts = (value: string) => value !== founded && /\d/.test(value);
   }
 
   @media (max-width: 23.99em) {
-    .facts { gap: var(--space-s); }
-    .fact { --size: 8.25rem; }
+    .facts { --size: 8.25rem; }
+  }
+  @media (min-width: 48em) {
+    .facts {
+      --g: var(--space-m);
+      grid-template-columns: repeat(6, calc((var(--size) + var(--g)) / 2));
+    }
+    .fact:nth-child(1) { grid-area: 1 / 1 / 2 / 3; }
+    .fact:nth-child(2) { grid-area: 1 / 3 / 2 / 5; }
+    .fact:nth-child(3) { grid-area: 1 / 5 / 2 / 7; }
+    .fact:nth-child(4) { grid-area: 2 / 2 / 3 / 4; }
+    .fact:nth-child(5) { grid-area: 2 / 4 / 3 / 6; }
   }
   @media (min-width: 64em) {
-    .fact { --size: 10rem; }
+    .facts {
+      --size: 10rem;
+      grid-template-columns: repeat(5, 1fr);
+    }
+    .fact:nth-child(n) { grid-area: auto; }
   }
 
   /* Chapters: routing labels joined by a dashed airmail route */
@@ -271,21 +296,150 @@ const counts = (value: string) => value !== founded && /\d/.test(value);
     background: var(--paper);
   }
 
-  @media (min-width: 48em) {
+  /* Tablet: a vertical route down the middle, stops alternating left and right,
+     each tag half a step below the last so the list stays compact. */
+  @media (min-width: 40em) and (max-width: 55.99em) {
     .route {
-      --gap: 2.25rem;
-      flex-direction: row;
-      flex-wrap: wrap;
-      row-gap: var(--space-s);
+      --arm: 1.25rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-auto-rows: 2.1rem;
+      column-gap: calc(2 * var(--arm));
+      row-gap: 0;
     }
-    /* horizontal connector into the gap; at a row end it reads as the route continuing */
+    .route::before {
+      content: "";
+      grid-column: 1 / -1;
+      grid-row: 1 / calc(var(--stops) + 2);
+      justify-self: center;
+      margin-block: 1.5rem;
+      border-left: 2px dashed var(--red);
+    }
+    .route__stop {
+      grid-row: var(--stop) / span 2;
+      grid-column: 1;
+      justify-self: end;
+      align-self: center;
+    }
+    .route__stop:nth-child(even) {
+      grid-column: 2;
+      justify-self: start;
+    }
+    .route__stop::after,
     .route__stop:not(:last-child)::after {
-      left: 100%;
+      content: "";
+      position: absolute;
       top: 50%;
-      width: var(--gap);
+      left: 100%;
+      width: var(--arm);
       height: 0;
       border-left: 0;
+      border-top: 2px solid var(--ink);
+      translate: 0 -1px;
+    }
+    .route__stop:nth-child(even)::after {
+      left: auto;
+      right: 100%;
+    }
+    .route__stop::before {
+      content: "";
+      position: absolute;
+      z-index: 1;
+      top: 50%;
+      left: calc(100% + var(--arm));
+      width: 0.875rem;
+      height: 0.875rem;
+      translate: -50% -50%;
+      border: 2px solid var(--red);
+      border-radius: 50%;
+      background: var(--paper);
+    }
+    .route__stop:nth-child(even)::before {
+      left: calc(-1 * var(--arm));
+    }
+  }
+
+  /* Wider: one airmail route across the page with every chapter as a stop.
+     Tags hang alternately above and below the line, so all seven share one line
+     at full size and none is left alone on a second row. */
+  @media (min-width: 56em) {
+    .route {
+      --line: 3rem;
+      display: grid;
+      grid-template-columns: repeat(var(--stops), minmax(0, 1fr));
+      grid-template-rows: auto var(--line) auto;
+      gap: 0;
+    }
+    /* the route itself, from the first stop to the last */
+    .route::before {
+      content: "";
+      grid-row: 2;
+      grid-column: 1 / -1;
+      align-self: center;
+      margin-inline: calc(50% / var(--stops));
       border-top: 2px dashed var(--red);
+    }
+    .route__stop {
+      grid-column: var(--stop);
+      grid-row: 1;
+      align-self: end;
+      width: auto;
+    }
+    .route__stop:nth-child(even) {
+      grid-row: 3;
+      align-self: start;
+    }
+    /* the tag: centred on its stop, allowed to reach into the empty columns either side */
+    .route__stop .tag {
+      position: relative;
+      left: 50%;
+      width: max-content;
+      max-width: calc(200% - 1rem);
+      translate: -50% 0;
+    }
+    .route__stop:first-child .tag { left: 0; translate: none; }
+    .route__stop:last-child .tag { left: 100%; translate: -100% 0; }
+
+    /* string from tag to the line, ending in a stop marker */
+    .route__stop::after,
+    .route__stop:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 100%;
+      width: 0;
+      height: calc(var(--line) / 2);
+      border-top: 0;
+      border-left: 2px solid var(--ink);
+      translate: -1px 0;
+    }
+    .route__stop:nth-child(even)::after {
+      top: auto;
+      bottom: 100%;
+    }
+    .route__stop::before {
+      content: "";
+      position: absolute;
+      z-index: 1;
+      left: 50%;
+      top: calc(100% + var(--line) / 2);
+      width: 0.875rem;
+      height: 0.875rem;
+      translate: -50% -50%;
+      border: 2px solid var(--red);
+      border-radius: 50%;
+      background: var(--paper);
+    }
+    .route__stop:nth-child(even)::before {
+      top: calc(-1 * var(--line) / 2);
+    }
+  }
+  /* Tablet: seven stops share ~700px, so the labels drop one size */
+  @media (min-width: 56em) and (max-width: 63.99em) {
+    .tag__inner {
+      font-size: var(--step--1);
+      gap: var(--space-2xs);
+      padding-right: var(--space-xs);
     }
   }
 </style>

@@ -15,15 +15,15 @@ const ringTurns = [-14, 8, -4];
   <div class="vm">
     <!-- 1. The letter: vision + mission -->
     <div class="vm-letter">
-      <p class="typed-label" id="vision-label">Vision</p>
+      <h3 class="vm-heading" id="vision-label">Vision</h3>
       <p class="vm-letter__vision">{vm.vision}</p>
-      <p class="typed-label vm-letter__mission-label" id="mission-label">Mission</p>
+      <h3 class="vm-heading vm-letter__mission-label" id="mission-label">Mission</h3>
       <p class="vm-letter__mission">{vm.mission}</p>
     </div>
 
     <!-- 2. The customs declaration: commitments -->
     <div class="declaration">
-      <p class="typed-label declaration__label" id="commitments-label">Commitments</p>
+      <h3 class="vm-heading declaration__label" id="commitments-label">Commitments</h3>
       <ol class="declaration__rows" role="list" aria-labelledby="commitments-label">
         {
           vm.commitments.map((c, i) => (
@@ -36,7 +36,7 @@ const ringTurns = [-14, 8, -4];
                 <path d="M5.5 12.5 L10 18 L21.5 2.5" fill="none" stroke="#b4182d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
               <div class="row__text">
-                <h3 class="row__title">{c.title}</h3>
+                <h4 class="row__title">{c.title}</h4>
                 <p class="row__body">{c.body}</p>
               </div>
               <svg
@@ -96,7 +96,7 @@ const ringTurns = [-14, 8, -4];
 
     <!-- 3. Values: rubber-stamp "cop" impressions -->
     <div class="values-block">
-      <p class="typed-label" id="values-label">Values</p>
+      <h3 class="vm-heading" id="values-label">Values</h3>
       <dl class="values">
         {
           vm.values.map((v, i) => (
@@ -145,12 +145,10 @@ const ringTurns = [-14, 8, -4];
     gap: var(--space-xl);
   }
 
-  /* Small typed form labels (ours) */
-  .typed-label {
-    font-size: var(--step--1);
-    font-weight: var(--fw-bold);
-    letter-spacing: 0.04em;
-    color: var(--ink-muted);
+  /* Sub-headings: same display face and step as "Regional chapters" in About */
+  .vm-heading {
+    font-size: var(--step-3);
+    color: var(--ink);
   }
 
   /* ---------- 1. Letter ---------- */
@@ -170,8 +168,14 @@ const ringTurns = [-14, 8, -4];
     background: var(--stripe);
   }
 
+  /* Inside the letter the statement leads; its label stays one step down */
+  .vm-letter .vm-heading {
+    font-size: var(--step-2);
+    color: var(--red);
+  }
+
   .vm-letter__vision {
-    margin-top: var(--space-2xs);
+    margin-top: var(--space-xs);
     max-width: 22ch;
     font-family: var(--font-display);
     font-size: var(--step-4);
@@ -201,6 +205,7 @@ const ringTurns = [-14, 8, -4];
   .declaration__label {
     max-width: none;
     padding: var(--space-xs) var(--space-s);
+    font-size: var(--step-2);
     border-bottom: 1.5px solid var(--ink);
     background: var(--paper);
     color: var(--ink);
@@ -258,8 +263,8 @@ const ringTurns = [-14, 8, -4];
   }
 
   /* ---------- 3. Cop stamps ---------- */
-  .values-block .typed-label {
-    margin-bottom: var(--space-m);
+  .values-block .vm-heading {
+    margin-bottom: var(--space-l);
   }
   .defs {
     position: absolute;

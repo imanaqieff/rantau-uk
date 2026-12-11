@@ -47,6 +47,11 @@ strong, b { font-weight: var(--fw-bold); }
 a { color: inherit; text-decoration-color: var(--red); text-underline-offset: 0.2em; text-decoration-thickness: 1.5px; }
 a:hover { text-decoration-thickness: 2.5px; }
 
+::selection {
+  background: var(--yellow);
+  color: var(--navy);
+}
+
 :focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
@@ -157,6 +162,19 @@ a:hover { text-decoration-thickness: 2.5px; }
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Print: paper stays paper. Backgrounds do not print, so the night section switches to ink. */
+@media print {
+  .site-header { position: static; }
+  .skip-link, dialog { display: none !important; }
+  .section--navy,
+  .section--navy * {
+    color: var(--ink) !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+  }
+  .section--navy .btn { display: none; }
 }
 
 .lead {

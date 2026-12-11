@@ -547,10 +547,14 @@ const countdownTarget = '2027-06-12T11:00:00+01:00';
     line-height: 1.55;
   }
 
+  /* Phones: one full-width column, like the hero. Tablet: one row of three.
+     Desktop (below): tickets lead on their own row, volunteer and stall share the next. */
   .fest-ctas {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
     gap: var(--space-s);
+  }
+  @media (min-width: 48em) {
+    .fest-ctas { display: flex; }
   }
   .btn--night {
     background: transparent;
@@ -569,10 +573,18 @@ const countdownTarget = '2027-06-12T11:00:00+01:00';
       column-gap: var(--space-2xl);
       align-items: start;
     }
+    /* Left: name and story. Right: the practical card (facts, countdown) with the actions under it */
     .fest-head__title { grid-column: 1; grid-row: 1; }
     .fest-desc { grid-column: 1; grid-row: 2; }
-    .fest-ctas { grid-column: 1; grid-row: 3; }
-    .fest-head__facts { grid-column: 2; grid-row: 1 / span 3; padding-top: var(--space-l); }
+    .fest-head__facts { grid-column: 2; grid-row: 1; padding-top: var(--space-l); }
+    .fest-ctas {
+      grid-column: 2;
+      grid-row: 2;
+      flex-wrap: wrap;
+    }
+    .fest-ctas > * { flex: 1 1 auto; }
+    .fest-ctas > :first-child { flex-basis: 100%; }
+    .fest-head > noscript { grid-column: 2; }
   }
 
   /* ---------- Shared sub-headings ---------- */

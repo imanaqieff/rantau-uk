@@ -1,0 +1,79 @@
+---
+/** Not found: an airmail envelope stamped "Return to sender". Vercel serves dist/404.html. */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import DemoLabel from '../components/DemoLabel.astro';
+import Logo from '../components/Logo.astro';
+import content from '../data/content.json';
+
+const { about } = content;
+---
+
+<BaseLayout title={`Page not found — ${about.name}`} noindex>
+  <DemoLabel />
+  <main id="main" class="nf">
+    <div class="nf__envelope airmail-border">
+      <a class="nf__brand" href="/">
+        <Logo size={44} />
+        <span>{about.name}</span>
+      </a>
+
+      <p class="nf__stamp" aria-hidden="true">Return to sender</p>
+
+      <h1 class="nf__title">This page isn't here.</h1>
+      <p class="nf__text">The address may be mistyped, or the page has moved. Everything on the site is on the home page.</p>
+      <a class="btn btn--primary" href="/">Go to the home page</a>
+    </div>
+  </main>
+</BaseLayout>
+
+<style>
+  .nf {
+    display: grid;
+    place-items: center;
+    min-height: calc(100vh - var(--demo-h, 2rem));
+    padding: var(--space-xl) var(--gutter);
+  }
+
+  .nf__envelope {
+    position: relative;
+    width: min(100%, 40rem);
+    padding: clamp(1.5rem, 5vw, 3rem);
+    box-shadow: var(--shadow-paper);
+  }
+
+  .nf__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    color: var(--red);
+    text-decoration: none;
+  }
+  .nf__brand:hover span { text-decoration: underline; }
+
+  /* Rubber "return to sender" mark, same ink treatment as the ticket "Free" stamp */
+  .nf__stamp {
+    width: fit-content;
+    margin-top: var(--space-l);
+    padding: 0.2rem 0.75rem;
+    border: 3px double var(--red);
+    border-radius: var(--radius-s);
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    color: var(--red);
+    transform: rotate(-4deg);
+  }
+
+  .nf__title {
+    margin-top: var(--space-l);
+    font-size: var(--step-4);
+    color: var(--ink);
+  }
+
+  .nf__text {
+    margin-block: var(--space-s) var(--space-l);
+    font-size: var(--step-1);
+    line-height: 1.5;
+  }
+</style>

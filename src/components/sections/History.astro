@@ -11,7 +11,7 @@ const specialYears = new Set([2023, 2026]);
 const wave = (y: number) => `M66 ${y} q8 -5 16 0 t16 0 t16 0 t16 0 t16 0`;
 ---
 
-<SectionShell id="history" title="Our story" tone="card">
+<SectionShell id="history" title="History" tone="card">
   <p class="lead history__intro">{history.intro}</p>
 
   <ol class="timeline" role="list">
@@ -219,11 +219,8 @@ const wave = (y: number) => `M66 ${y} q8 -5 16 0 t16 0 t16 0 t16 0 t16 0`;
     }
     .milestone--special { --stamp-w: min(12.75rem, 96%); }
 
-    /* Row 2 runs right to left so the route reads in year order */
-    .milestone:nth-child(5) { grid-area: 2 / 4; }
-    .milestone:nth-child(6) { grid-area: 2 / 3; }
-    .milestone:nth-child(7) { grid-area: 2 / 2; }
-    .milestone:nth-child(8) { grid-area: 2 / 1; }
+    /* Both rows read left to right, in year order. Between them the route makes a
+       carriage return: right, down, back across the gap, down into 2017. */
 
     /* Every stamp sits centred in a zone of the same height, so the route runs at one y */
     .milestone__zone {
@@ -253,10 +250,10 @@ const wave = (y: number) => `M66 ${y} q8 -5 16 0 t16 0 t16 0 t16 0 t16 0`;
       border-top: var(--route);
     }
 
-    /* Stamp 4: right, then down into row 2 */
+    /* Stamp 4: on to the right edge, then down to the end of row 1 */
     .milestone:nth-child(4)::after {
       top: calc(var(--zone-h) / 2);
-      bottom: calc(-1 * var(--row-gap));
+      bottom: 0;
       left: 25%;
       right: calc(-1 * var(--col-gap) / 2);
       border-top: var(--route);
@@ -264,26 +261,38 @@ const wave = (y: number) => `M66 ${y} q8 -5 16 0 t16 0 t16 0 t16 0 t16 0`;
       border-top-right-radius: 1.25rem;
     }
 
-    /* Stamp 5: coming down from above, then on to the left */
-    .milestone:nth-child(5)::before {
+    /* Stamp 8 sits under stamp 4: its ::before carries the route down into the gap and turns left */
+    .milestone:nth-child(8)::before {
       display: block;
-      top: 0;
-      height: calc(var(--zone-h) / 2);
-      left: 25%;
+      top: calc(-1 * var(--row-gap));
+      height: calc(var(--row-gap) / 2);
+      left: 0;
       right: calc(-1 * var(--col-gap) / 2);
       border-right: var(--route);
       border-bottom: var(--route);
       border-bottom-right-radius: 1.25rem;
     }
 
-    /* Row 2: route to the next stamp on the left */
-    .milestone:nth-child(5)::after,
-    .milestone:nth-child(6)::after,
-    .milestone:nth-child(7)::after {
-      top: calc(var(--zone-h) / 2);
-      right: 75%;
-      width: calc(100% + var(--col-gap));
+    /* Stamp 5: back across the gap to the left edge, down, and along row 2 behind the stamps */
+    .milestone:nth-child(5)::before {
+      display: block;
+      top: calc(-1 * var(--row-gap) / 2);
+      height: calc(var(--row-gap) / 2 + var(--zone-h) / 2);
+      left: calc(-1 * var(--col-gap) / 2);
+      width: calc(300% + 3.5 * var(--col-gap));
       border-top: var(--route);
+      border-left: var(--route);
+      border-bottom: var(--route);
+      border-top-left-radius: 1.25rem;
+      border-bottom-left-radius: 1.25rem;
+    }
+
+    /* Last column on narrower desktops: tuck the postmark in so its waves stay on screen */
+    @media (max-width: 79.99em) {
+      .milestone:nth-child(4n) .cancel {
+        left: calc(100% - 5.5rem);
+        width: 6.5rem;
+      }
     }
 
     /* Tilts: decorative stamps only, alternating */

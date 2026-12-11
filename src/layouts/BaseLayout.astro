@@ -19,8 +19,15 @@ const fontFaces = [
   face('Libre Franklin', franklin600, 600),
 ].join('');
 
+interface Props {
+  /** Page title; defaults to the home page title. */
+  title?: string;
+  /** Keep the page out of search results (the 404 page). */
+  noindex?: boolean;
+}
+
 const { about } = content;
-const title = `${about.name} — ${about.tagline}`;
+const { title = `${about.name} — ${about.tagline}`, noindex = false } = Astro.props;
 const description = about.summary;
 // Absolute URL from `site` in astro.config.mjs
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
@@ -38,7 +45,7 @@ const ogImageAlt = `${about.name}: an airmail envelope with a London 1998 postma
     <meta name="description" content={description} />
     <meta name="theme-color" content="#0b1033" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="canonical" href={canonical} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
 
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonical} />
