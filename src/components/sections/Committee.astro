@@ -120,7 +120,7 @@ const schemes = ['navy', 'red', 'yellow', 'green'] as const;
     font-size: var(--step-1);
     letter-spacing: 0.08em;
     font-variant-numeric: tabular-nums;
-    transform: rotate(-3deg);
+    transform: rotate(calc(-3deg * var(--tilt-on)));
   }
 
   .committee__intro {
@@ -190,7 +190,7 @@ const schemes = ['navy', 'red', 'yellow', 'green'] as const;
   .avatar {
     width: 5.5rem;
     aspect-ratio: 5 / 6;
-    transform: rotate(var(--stamp-tilt, -2deg));
+    transform: rotate(calc(var(--stamp-tilt, -2deg) * var(--tilt-on)));
   }
   /* stamp face: initials as the "denomination" top-left, motif as the picture bottom-right */
   .avatar__face {
