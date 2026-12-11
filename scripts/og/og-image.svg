@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <!-- Rantau UK social card: an airmail envelope, original artwork. Rendered to public/og-image.png by scripts/og/render.mjs -->
+  <defs>
+    <pattern id="stripe" width="48" height="48" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+      <rect width="48" height="48" fill="#ffffff"/>
+      <rect width="18" height="48" fill="#b4182d"/>
+      <rect x="24" width="18" height="48" fill="#0b1033"/>
+    </pattern>
+    <pattern id="tab" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+      <rect width="12" height="12" fill="#ffffff"/>
+      <rect width="4.5" height="12" fill="#b4182d"/>
+      <rect x="6" width="4.5" height="12" fill="#0b1033"/>
+    </pattern>
+    <mask id="perf">
+      <rect width="150" height="186" fill="#fff"/>
+      <g fill="#000">
+        <!-- perforation holes along each edge -->
+        <circle cx="7.5" cy="0" r="5"/><circle cx="22.5" cy="0" r="5"/><circle cx="37.5" cy="0" r="5"/><circle cx="52.5" cy="0" r="5"/><circle cx="67.5" cy="0" r="5"/><circle cx="82.5" cy="0" r="5"/><circle cx="97.5" cy="0" r="5"/><circle cx="112.5" cy="0" r="5"/><circle cx="127.5" cy="0" r="5"/><circle cx="142.5" cy="0" r="5"/>
+        <circle cx="7.5" cy="186" r="5"/><circle cx="22.5" cy="186" r="5"/><circle cx="37.5" cy="186" r="5"/><circle cx="52.5" cy="186" r="5"/><circle cx="67.5" cy="186" r="5"/><circle cx="82.5" cy="186" r="5"/><circle cx="97.5" cy="186" r="5"/><circle cx="112.5" cy="186" r="5"/><circle cx="127.5" cy="186" r="5"/><circle cx="142.5" cy="186" r="5"/>
+        <circle cx="0" cy="7.75" r="5"/><circle cx="0" cy="23.25" r="5"/><circle cx="0" cy="38.75" r="5"/><circle cx="0" cy="54.25" r="5"/><circle cx="0" cy="69.75" r="5"/><circle cx="0" cy="85.25" r="5"/><circle cx="0" cy="100.75" r="5"/><circle cx="0" cy="116.25" r="5"/><circle cx="0" cy="131.75" r="5"/><circle cx="0" cy="147.25" r="5"/><circle cx="0" cy="162.75" r="5"/><circle cx="0" cy="178.25" r="5"/>
+        <circle cx="150" cy="7.75" r="5"/><circle cx="150" cy="23.25" r="5"/><circle cx="150" cy="38.75" r="5"/><circle cx="150" cy="54.25" r="5"/><circle cx="150" cy="69.75" r="5"/><circle cx="150" cy="85.25" r="5"/><circle cx="150" cy="100.75" r="5"/><circle cx="150" cy="116.25" r="5"/><circle cx="150" cy="131.75" r="5"/><circle cx="150" cy="147.25" r="5"/><circle cx="150" cy="162.75" r="5"/><circle cx="150" cy="178.25" r="5"/>
+      </g>
+    </mask>
+    <path id="arc" d="M26 90 A64 64 0 0 1 154 90"/>
+  </defs>
+
+  <!-- paper background -->
+  <rect width="1200" height="630" fill="#eef2f8"/>
+
+  <!-- envelope with airmail border, slightly tilted -->
+  <g transform="rotate(-1.2 600 315)">
+    <rect x="52" y="46" width="1096" height="538" rx="6" fill="url(#stripe)"/>
+    <rect x="70" y="64" width="1060" height="502" rx="2" fill="#ffffff"/>
+  </g>
+
+  <!-- wavy cancellation lines -->
+  <g fill="none" stroke="#1c2340" stroke-width="2.5" opacity="0.7" stroke-linecap="round">
+    <path d="M600 112 q18 -10 36 0 t36 0 t36 0 t36 0 t36 0 t36 0"/>
+    <path d="M600 134 q18 -10 36 0 t36 0 t36 0 t36 0 t36 0 t36 0"/>
+    <path d="M600 156 q18 -10 36 0 t36 0 t36 0 t36 0 t36 0 t36 0"/>
+    <path d="M600 178 q18 -10 36 0 t36 0 t36 0 t36 0 t36 0 t36 0"/>
+  </g>
+
+  <!-- wau stamp -->
+  <g transform="translate(944 92) rotate(2 75 93)">
+    <g mask="url(#perf)">
+      <rect width="150" height="186" fill="#ffffff"/>
+      <rect x="12" y="12" width="126" height="162" fill="#f5c400"/>
+      <rect x="16.5" y="16.5" width="117" height="153" fill="none" stroke="#0b1033" stroke-width="1.2"/>
+      <path d="M75 105 C69 126 45 132 39 147 S27 162 20 170" fill="none" stroke="#0b1033" stroke-width="1.5" stroke-linecap="round"/>
+      <g transform="translate(75 69) scale(2.3) translate(-32 -28)">
+        <path d="M32 17 C24 17 15 19 11 25 C18 25 26 27 32 31 C38 27 46 25 53 25 C49 19 40 17 32 17 Z" fill="#0b1033"/>
+        <path d="M15 24.2 C21 21.2 27 20 32 20 C37 20 43 21.2 49 24.2" fill="none" stroke="#f5c400" stroke-width="0.7"/>
+        <path d="M32 9 L35 14 L32 17 L29 14 Z" fill="#b4182d"/>
+        <path d="M32 6 V9" stroke="#0b1033" stroke-width="0.9" stroke-linecap="round"/>
+        <path d="M32 30 V39" stroke="#0b1033" stroke-width="1.4" stroke-linecap="round"/>
+        <path d="M19 38 C22 47.5 42 47.5 45 38 C40 42.5 24 42.5 19 38 Z" fill="#b4182d"/>
+        <path d="M32 20.5 L34.5 23.5 L32 26.5 L29.5 23.5 Z" fill="#f5c400"/>
+      </g>
+      <g transform="translate(111 144)" fill="#b4182d">
+        <ellipse cx="0" cy="-10.5" rx="6.9" ry="10.8"/>
+        <ellipse cx="0" cy="-10.5" rx="6.9" ry="10.8" transform="rotate(72)"/>
+        <ellipse cx="0" cy="-10.5" rx="6.9" ry="10.8" transform="rotate(144)"/>
+        <ellipse cx="0" cy="-10.5" rx="6.9" ry="10.8" transform="rotate(216)"/>
+        <ellipse cx="0" cy="-10.5" rx="6.9" ry="10.8" transform="rotate(288)"/>
+        <circle r="3.3" fill="#0b1033"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- postmark: LONDON 1998 -->
+  <g transform="translate(790 60) rotate(-9 90 90)" fill="none" stroke="#1c2340" opacity="0.88">
+    <circle cx="90" cy="90" r="84" stroke-width="4"/>
+    <circle cx="90" cy="90" r="51" stroke-width="2"/>
+    <g fill="#1c2340" stroke="none">
+      <text font-family="Libre Franklin" font-weight="600" font-size="22" letter-spacing="5" text-anchor="middle"><textPath href="#arc" startOffset="50%">LONDON</textPath></text>
+      <text x="90" y="102" font-family="Young Serif" font-size="36" text-anchor="middle">1998</text>
+      <circle cx="66" cy="148" r="3"/><circle cx="90" cy="154" r="3"/><circle cx="114" cy="148" r="3"/>
+    </g>
+  </g>
+
+  <!-- address block -->
+  <g font-family="Young Serif" fill="#1c2340">
+    <text x="128" y="236" font-size="58" fill="#b4182d">Rantau UK</text>
+    <text x="130" y="282" font-family="Libre Franklin" font-weight="600" font-size="28">Malaysian Diaspora Network UK</text>
+    <text x="128" y="388" font-size="76">Far from home,</text>
+    <text x="128" y="476" font-size="76">close at heart.</text>
+  </g>
+  <g stroke="#c4c8d4" stroke-width="3">
+    <path d="M128 404 H1040"/>
+    <path d="M128 492 H1040"/>
+  </g>
+
+  <!-- required demo label, as an airmail customs sticker -->
+  <g transform="translate(128 516)">
+    <rect width="512" height="44" rx="4" fill="#ffffff" stroke="#1c2340" stroke-width="2"/>
+    <rect x="1" y="1" width="22" height="42" rx="3" fill="url(#tab)"/>
+    <path d="M24 1 V43" stroke="#1c2340" stroke-width="2"/>
+    <text x="40" y="30" font-family="Libre Franklin" font-weight="600" font-size="22" fill="#1c2340">Demo content — fictional organisation</text>
+  </g>
+</svg>

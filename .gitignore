@@ -6,3 +6,6 @@ dist/
 .env.*
 .DS_Store
 Thumbs.db
+
+# Lighthouse reports (local measurements)
+lighthouse-reports/
