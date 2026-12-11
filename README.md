@@ -14,7 +14,7 @@ A one-page site for Rantau UK, "Far from home, close at heart." It has the five 
 involved and contact details. Every piece of text comes from `src/data/content.json`, which has not
 been edited. A "Demo content — fictional organisation" label is always on screen.
 
-## Design: concept B, "Surat dari Rantau" (letters from abroad)
+## Design: concept: "Surat dari Rantau" (letters from abroad)
 
 The page reads as airmail sent home from Britain. The fonts are Young Serif and Libre Franklin, and
 the colours come from the airmail stripe: navy, red and stamp yellow on blue-white paper.
@@ -54,18 +54,7 @@ matches the original brief file.
 
 ## How AI was used
 
-We built the site with **Claude Code** (VS Code extension) and the **frontend-design** plugin, one
-prompt per step. `PROMPTS.md` holds the plan, and `AI-LOG.md` records every step.
-
-- **Claude** proposed three design concepts. It then wrote the code for each section and the mock
-  forms, rewrote the content checker, drew the social card image, and ran the responsive,
-  Lighthouse, design-review and final checks in headless browsers.
-- **The team** prepared the rules and the prompt plan (`CLAUDE.md`, `PROMPTS.md`). We chose
-  concept B and changed it: the navy festival night section, an always-open timeline,
-  initials-stamp avatars, and the tilt and colour rules. We sent each prompt, checked the site on
-  desktop and mobile, and spotted design problems by eye, such as the "History" / "Our story"
-  label mismatch, small Vision & mission sub-headings and a lone "South West" chapter tag. We also
-  merged each pull request and set up the Vercel deployment.
+We built the site with **Claude Code** (VS Code extension) and the **frontend-design** plugin
 
 ## Credits
 
@@ -75,4 +64,4 @@ prompt per step. `PROMPTS.md` holds the plan, and `AI-LOG.md` records every step
 - **Artwork:** the logo, stamps, illustrations, icons and map are original SVG made for this project,
   and the social card PNG is rendered from one. There are no photos, stock icon sets, real logos,
   crests or government symbols.
-- **Built** by our team for WEB '26, with Claude Code.
+- **Built** by me for WEB '26, with Claude Code.
