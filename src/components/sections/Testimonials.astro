@@ -1,7 +1,129 @@
 ---
-import SectionShell from '../SectionShell.astro';
-// TODO (testimonials step): optional_extras.testimonials as letters/postcards.
+import content from '../../data/content.json';
+const { testimonials } = content.optional_extras;
 ---
 
-<SectionShell id="testimonials" title="Testimonials">
-</SectionShell>
+<section id="testimonials" class="section testimonials" aria-labelledby="testimonials-title">
+  <div class="container">
+    <h2 id="testimonials-title" class="section-title">In their words</h2>
+
+    <div class="notes">
+      {
+        testimonials.map((t, i) => (
+          <figure class:list={['note', i === 0 ? 'note--a' : 'note--b']}>
+            <span class="note__tape note__tape--one" aria-hidden="true" />
+            {i === 1 && <span class="note__tape note__tape--two" aria-hidden="true" />}
+            <blockquote class="note__quote">
+              <p>{t.quote}</p>
+            </blockquote>
+            <figcaption class="note__sig">
+              <span class="note__name">{t.name}</span>
+              <span class="note__context">{t.context}</span>
+            </figcaption>
+          </figure>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .notes {
+    display: grid;
+    gap: var(--space-2xl);
+    padding-top: var(--space-s);
+  }
+
+  .note {
+    position: relative;
+    isolation: isolate;
+    margin: 0;
+    padding: clamp(2rem, 5vw, 3rem) clamp(1.25rem, 5vw, 3rem) clamp(1.5rem, 4vw, 2.5rem);
+  }
+  /* the paper: tilts on desktop, text stays level */
+  .note::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      repeating-linear-gradient(to bottom, transparent 0 calc(2.1rem - 1px), rgb(28 35 64 / 0.08) calc(2.1rem - 1px) 2.1rem)
+        0 1.6rem / 100% calc(100% - 2.5rem) no-repeat,
+      #fbfcfe;
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-paper);
+    transform: rotate(var(--note-tilt, 0deg));
+  }
+  .note--a { --note-tilt: var(--tilt-a); }
+  .note--b { --note-tilt: calc(var(--tilt-b) * 0.6); margin-left: var(--space-s); }
+
+  /* strips of tape holding the letters to the page */
+  .note__tape {
+    position: absolute;
+    z-index: 1;
+    width: 6.5rem;
+    height: 1.6rem;
+    background: rgb(245 196 0 / 0.55);
+    box-shadow: 0 1px 2px rgb(28 35 64 / 0.15);
+  }
+  .note__tape--one {
+    top: -0.8rem;
+    left: 50%;
+    transform: translateX(-50%) rotate(-3deg);
+  }
+  .note--b .note__tape--one {
+    left: -0.5rem;
+    transform: rotate(-38deg);
+  }
+  .note__tape--two {
+    top: -0.6rem;
+    right: -0.5rem;
+    transform: rotate(36deg);
+  }
+
+  .note__quote {
+    margin: 0;
+  }
+  .note__quote p {
+    max-width: 34ch;
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    line-height: 1.45;
+    color: var(--ink);
+  }
+  .note__quote p::before { content: '“'; }
+  .note__quote p::after { content: '”'; }
+
+  .note__sig {
+    display: grid;
+    justify-items: end;
+    gap: var(--space-3xs);
+    margin-top: var(--space-l);
+    text-align: right;
+  }
+  .note__name {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    font-style: italic;
+    font-synthesis: style;
+    color: var(--red);
+  }
+  .note__name::before { content: '— '; }
+  .note__context {
+    font-size: var(--step--1);
+    font-weight: var(--fw-bold);
+    color: var(--ink-muted);
+  }
+
+  @media (min-width: 48em) {
+    .note--b .note__tape--one { left: -1.2rem; }
+    .note__tape--two { right: -1.2rem; }
+    .notes {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--space-s);
+      row-gap: var(--space-l);
+    }
+    .note--a { grid-column: 1 / span 7; }
+    .note--b { grid-column: 6 / span 7; margin-left: 0; margin-top: calc(-1 * var(--space-s)); }
+  }
+</style>

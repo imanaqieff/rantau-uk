@@ -2,13 +2,18 @@
 import content from '../data/content.json';
 import Logo from './Logo.astro';
 import AirmailStripe from './AirmailStripe.astro';
+import DemoLabel from './DemoLabel.astro';
 ---
 
 <footer class="site-footer">
   <AirmailStripe />
   <div class="container site-footer__inner">
-    <Logo size={96} ringText idSuffix="footer" />
-    <p class="site-footer__text">{content.footer.text}</p>
+    <Logo size={72} ringText idSuffix="footer" class="site-footer__logo" />
+    <div class="site-footer__copy">
+      <p class="site-footer__text">{content.footer.text}</p>
+      <DemoLabel chip />
+    </div>
+    <a class="site-footer__top" href="#top">Back to top</a>
   </div>
 </footer>
 
@@ -20,11 +25,41 @@ import AirmailStripe from './AirmailStripe.astro';
     color: var(--paper);
   }
   .site-footer__inner {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: 1fr;
     align-items: center;
     gap: var(--space-m);
     padding-block: var(--space-xl);
   }
-  .site-footer__text { font-size: var(--step--1); }
+  .site-footer__copy {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-xs);
+  }
+  .site-footer__text {
+    font-size: var(--step--1);
+  }
+  .site-footer__top {
+    grid-column: 1 / -1;
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--yellow);
+    font-weight: var(--fw-bold);
+    text-decoration-color: var(--yellow);
+  }
+
+  @media (min-width: 30em) {
+    .site-footer__inner { grid-template-columns: auto 1fr; }
+  }
+  @media (min-width: 48em) {
+    .site-footer__inner {
+      grid-template-columns: auto 1fr auto;
+    }
+    .site-footer__top {
+      grid-column: auto;
+      justify-self: end;
+    }
+  }
 </style>
